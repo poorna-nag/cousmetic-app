@@ -1,0 +1,28 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Cosmetic App",
+            "cwd": "Cosmetic App",
+            "request": "launch",
+            "type": "dart"
+        },
+        {
+            "name": "Cosmetic App (profile mode)",
+            "cwd": "Cosmetic App",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "profile"
+        },
+        {
+            "name": "Cosmetic App (release mode)",
+            "cwd": "Cosmetic App",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "release"
+        }
+    ]
+}

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1047014061923",
+    "project_id": "grocery-a2d86",
+    "storage_bucket": "grocery-a2d86.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1047014061923:android:cdc9473d6ea19683ae4556",
+        "android_client_info": {
+          "package_name": "com.cosmeticsappbigwelt"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyATUpuAbg97I1cQls2t6KiRRabGdcfEqS0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
