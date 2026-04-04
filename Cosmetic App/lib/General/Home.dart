@@ -11,7 +11,7 @@ import 'package:royalmart/Utils.dart';
 import 'package:royalmart/dbhelper/database_helper.dart';
 import 'package:royalmart/screen/CustomeOrder.dart';
 import 'package:royalmart/screen/SearchScreen.dart';
-import 'package:royalmart/screen/feedback.dart';
+import 'package:royalmart/screen/newWishlist.dart';
 import 'package:royalmart/utils/dimensions.dart';
 import 'package:royalmart/widgets/bottom_nav_item.dart';
 import 'package:royalmart/widgets/cart_widget.dart';
@@ -97,8 +97,8 @@ class MyApp1State extends State<MyApp1> {
 
 //  final Categories _categories = Categories();
   final WishList _cartitem = WishList();
+  final NewWishList _wishlistPage = NewWishList();
   final ProfileView _profilePage = ProfileView();
-  final FeedBack _feedback = FeedBack();
 
   int _current = 0;
   int _selectedIndex = 0;
@@ -120,7 +120,7 @@ class MyApp1State extends State<MyApp1> {
         break;
       case 3:
         _onItemTapped(3);
-        return _feedback; // This will be wallet functionality
+        return _wishlistPage;
         break;
       case 4:
         _onItemTapped(4);

@@ -18,6 +18,7 @@ import 'package:royalmart/grocery/model/CategaryModal.dart';
 import 'package:http/http.dart' as http;
 import 'package:royalmart/grocery/screen/SearchScreen.dart';
 import 'package:royalmart/grocery/screen/custom_order.dart';
+import 'package:royalmart/grocery/screen/newWishlist.dart';
 import 'package:royalmart/screen/wallecttransation.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -431,7 +432,7 @@ class GroceryAppState extends State<GroceryApp> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => WishList()),
+                  MaterialPageRoute(builder: (context) => const NewWishList()),
                 );
               },
               child: Container(

@@ -6,7 +6,6 @@ import 'package:royalmart/General/AppConstant.dart';
 import 'package:royalmart/dbhelper/CarrtDbhelper.dart' as food;
 import 'package:royalmart/grocery/General/AppConstant.dart';
 
-import 'package:royalmart/grocery/BottomNavigation/wishlist.dart';
 import 'package:royalmart/grocery/dbhelper/CarrtDbhelper.dart' as grocery;
 import 'package:royalmart/grocery/screen/MyReview.dart';
 import 'package:royalmart/grocery/screen/ShowAddress.dart';
@@ -15,6 +14,7 @@ import 'package:royalmart/grocery/screen/add_bank_details.dart';
 import 'package:royalmart/grocery/screen/changePassword.dart';
 import 'package:royalmart/grocery/screen/editprofile.dart';
 import 'package:royalmart/grocery/screen/myorder.dart';
+import 'package:royalmart/grocery/screen/newWishlist.dart';
 import 'package:royalmart/grocery/screen/screen_memebership.dart';
 import 'package:royalmart/service_app/dbhelper/CarrtDbhelper.dart' as service;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -543,7 +543,7 @@ class _ProfileViewState extends State<ProfileView> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => WishList()),
+                  MaterialPageRoute(builder: (context) => const NewWishList()),
                 );
               },
             ),

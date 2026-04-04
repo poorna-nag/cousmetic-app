@@ -1,436 +1,216 @@
-// import 'package:flutter/material.dart';
-// import 'package:royalmart/grocery/General/AppConstant.dart';
-// import 'package:royalmart/grocery/StyleDecoration/styleDecoration.dart';
-// import 'package:royalmart/grocery/dbhelper/wishlistdart.dart';
-// import 'package:royalmart/grocery/screen/detailpage1.dart';
-// import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter/material.dart';
+import 'package:royalmart/grocery/General/AppConstant.dart';
+import 'package:royalmart/grocery/StyleDecoration/styleDecoration.dart';
+import 'package:royalmart/grocery/dbhelper/wishlistdart.dart';
+import 'package:royalmart/grocery/screen/detailpage1.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-// class NewWishList extends StatefulWidget {
-//   @override
-//   WishlistState createState() => WishlistState();
-// }
+class NewWishList extends StatefulWidget {
+  const NewWishList({Key? key}) : super(key: key);
 
-// class WishlistState extends State<NewWishList> {
-//   final DbProductManager1 dbmanager = new DbProductManager1();
-//   static List<WishlistsCart> prodctlist1;
-//   double totalamount = 0;
+  @override
+  State<NewWishList> createState() => _NewWishListState();
+}
 
-//   int _count = 1;
-//   bool islogin = false;
+class _NewWishListState extends State<NewWishList> {
+  final DbProductManager1 dbmanager = DbProductManager1();
+  List<WishlistsCart>? prodctlist1;
+  bool islogin = false;
 
-//   void gatinfo() async {
-//     SharedPreferences pref = await SharedPreferences.getInstance();
-//     islogin = pref.get("isLogin");
-//     setState(() {
-//       GroceryAppConstant.isLogin = islogin;
-//     });
-//   }
+  void gatinfo() async {
+    final pref = await SharedPreferences.getInstance();
+    islogin = pref.getBool("isLogin") ?? false;
+    if (!mounted) return;
+    setState(() {
+      GroceryAppConstant.isLogin = islogin;
+    });
+  }
 
-//   @override
-//   void initState() {
-// //    openDBBB();
-//     super.initState();
-//     gatinfo();
-//     dbmanager.getProductList().then((usersFromServe) {
-//       setState(() {
-//         prodctlist1 = usersFromServe;
-//         for (var i = 0; i < prodctlist1.length; i++) {
-//           totalamount = totalamount + double.parse(prodctlist1[i].pprice);
-//         }
+  void _loadWishlist() async {
+    final items = await dbmanager.getProductList3();
+    if (!mounted) return;
 
-//         GroceryAppConstant.totalAmount = totalamount;
-//         GroceryAppConstant.itemcount = prodctlist1.length;
-//         GroceryAppConstant.wishlist = prodctlist1.length;
-//       });
-//     });
-//   }
+    setState(() {
+      prodctlist1 = items;
+      GroceryAppConstant.wishlist = items.length;
+    });
+  }
 
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       backgroundColor: GroceryAppColors.tela1,
-//       appBar: AppBar(
-//         backgroundColor: GroceryAppColors.tela,
-//         leading: IconButton(
-//             color: Colors.white,
-//             icon: Icon(Icons.arrow_back),
-//             onPressed: () {
-//               Navigator.pop(context);
-//             }),
-//         title: Text(
-//           "Wish list",
-//           style: TextStyle(color: Colors.white, fontSize: 24),
-//         ),
-//       ),
-//       body: Column(
-//         children: <Widget>[
-// //          createHeader(),
-// //          createSubTitle(),
-//           Expanded(
-//               child: ListView.builder(
-//             itemCount: prodctlist1 == null ? 0 : prodctlist1.length,
-//             itemBuilder: (BuildContext context, int index) {
-//               if (prodctlist1.length > 0) {
-//                 WishlistsCart item = prodctlist1[index];
-//                 var i = item.pQuantity;
+  @override
+  void initState() {
+    super.initState();
+    gatinfo();
+    _loadWishlist();
+  }
 
-//                 return Dismissible(
-//                   key: Key(UniqueKey().toString()),
-//                   onDismissed: (direction) {
-//                     if (direction == DismissDirection.endToStart) {
-//                       dbmanager.deleteProducts(item.id);
-//                       setState(() {
-// //                          Constant.itemcount--;
-// //                              Constant.totalAmount= Constant.totalAmount-double.parse(item.pprice);
-//                       });
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: GroceryAppColors.tela1,
+      appBar: AppBar(
+        backgroundColor: GroceryAppColors.tela,
+        leading: IconButton(
+          color: Colors.white,
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: const Text(
+          "Wishlist",
+          style: TextStyle(color: Colors.white, fontSize: 24),
+        ),
+      ),
+      body: prodctlist1 == null
+          ? const Center(child: CircularProgressIndicator())
+          : prodctlist1!.isEmpty
+              ? const Center(
+                  child: Text(
+                    "Your wishlist is empty",
+                    style: TextStyle(fontSize: 16),
+                  ),
+                )
+              : ListView.builder(
+                  itemCount: prodctlist1!.length,
+                  itemBuilder: (BuildContext context, int index) {
+                    final item = prodctlist1![index];
 
-//                       // Then show a snackbar.
-//                       Scaffold.of(context).showSnackBar(SnackBar(
-//                           content: Text(" Product is remove"),
-//                           duration: Duration(seconds: 1)));
-//                     } else {
-//                       dbmanager.deleteProducts(item.id);
+                    return Dismissible(
+                      key: Key(item.id?.toString() ?? '$index'),
+                      onDismissed: (direction) {
+                        dbmanager.deleteProducts(item.id!);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text("Product removed from wishlist"),
+                            duration: Duration(seconds: 1),
+                          ),
+                        );
 
-//                       // Then show a snackbar.
-//                       Scaffold.of(context).showSnackBar(SnackBar(
-//                           content: Text(" Product is remove "),
-//                           duration: Duration(seconds: 1)));
-//                     }
-//                     // Remove the item from the data source.
-//                     setState(() {
-//                       prodctlist1.removeAt(index);
-//                       GroceryAppConstant.wishlist--;
-//                       _countList(GroceryAppConstant.wishlist--);
-
-// //                        Constant.totalAmount= Constant.totalAmount-double.parse(item.pprice);
-// //                        Constant.itemcount--;
-//                     });
-//                   },
-//                   // Show a red background as the item is swiped away.
-//                   background: Container(
-//                     decoration: BoxDecoration(color: Colors.red),
-//                     padding: EdgeInsets.all(5.0),
-//                     child: Row(
-//                       children: <Widget>[
-//                         Padding(
-//                           padding: const EdgeInsets.only(left: 20.0),
-//                           child: Icon(Icons.delete, color: Colors.white),
-//                         ),
-//                       ],
-//                     ),
-//                   ),
-//                   secondaryBackground: Container(
-//                     height: 100.0,
-//                     decoration: BoxDecoration(color: Colors.red),
-//                     padding: EdgeInsets.all(5.0),
-//                     child: Row(
-//                       mainAxisAlignment: MainAxisAlignment.end,
-//                       children: <Widget>[
-//                         Padding(
-//                           padding: const EdgeInsets.only(right: 20.0),
-//                           child: Icon(Icons.delete, color: Colors.white),
-//                         ),
-//                       ],
-//                     ),
-//                   ),
-//                   child: InkWell(
-//                       onTap: () {
-//                         Navigator.push(
-//                           context,
-//                           MaterialPageRoute(
-//                               builder: (context) => ProductDetails1(item.pid)),
-//                         );
-//                         print('Card tapped.');
-//                       },
-//                       child: Stack(
-//                         children: <Widget>[
-//                           Container(
-//                             margin:
-//                                 EdgeInsets.only(left: 16, right: 16, top: 16),
-//                             decoration: BoxDecoration(
-//                                 color: Colors.white,
-//                                 borderRadius:
-//                                     BorderRadius.all(Radius.circular(16))),
-//                             child: Row(
-//                               children: <Widget>[
-//                                 Container(
-//                                   margin: EdgeInsets.only(
-//                                       right: 8, left: 8, top: 8, bottom: 8),
-//                                   width: 110,
-//                                   height: 160,
-//                                   decoration: BoxDecoration(
-//                                       borderRadius:
-//                                           BorderRadius.all(Radius.circular(14)),
-//                                       color: Colors.blue.shade200,
-//                                       image: DecorationImage(
-//                                           fit: BoxFit.cover,
-//                                           image: NetworkImage(
-//                                             GroceryAppConstant
-//                                                     .Product_Imageurl +
-//                                                 item.pimage,
-//                                           ))),
-//                                 ),
-//                                 Expanded(
-//                                   child: Container(
-//                                     padding: const EdgeInsets.all(8.0),
-//                                     child: Column(
-//                                       mainAxisSize: MainAxisSize.max,
-//                                       crossAxisAlignment:
-//                                           CrossAxisAlignment.start,
-//                                       children: <Widget>[
-//                                         Container(
-//                                           padding:
-//                                               EdgeInsets.only(right: 8, top: 4),
-//                                           child: Text(
-//                                             item.pname == null
-//                                                 ? 'name'
-//                                                 : item.pname,
-//                                             maxLines: 2,
-//                                             softWrap: true,
-//                                             style: TextStyle(
-//                                                     fontSize: 18,
-//                                                     fontWeight: FontWeight.w400,
-//                                                     color: Colors.black)
-//                                                 .copyWith(fontSize: 14),
-//                                           ),
-//                                         ),
-//                                         SizedBox(height: 6),
-//                                         Text(
-//                                           'COLOR ${item.pcolor}',
-//                                           style: TextStyle(
-//                                                   fontWeight: FontWeight.w400,
-//                                                   color: Colors.black)
-//                                               .copyWith(
-//                                                   color: Colors.grey,
-//                                                   fontSize: 14),
-//                                         ),
-//                                         SizedBox(height: 6),
-//                                         Text(
-//                                           'Size ${item.psize}',
-//                                           style: TextStyle(
-//                                                   fontWeight: FontWeight.w400,
-//                                                   color: Colors.black)
-//                                               .copyWith(
-//                                                   color: Colors.grey,
-//                                                   fontSize: 14),
-//                                         ),
-//                                         Container(
-//                                           child: Row(
-//                                             mainAxisAlignment:
-//                                                 MainAxisAlignment.spaceBetween,
-//                                             children: <Widget>[
-//                                               Text(
-//                                                 item.pprice == null
-//                                                     ? '100'
-//                                                     : '\u{20B9} ${double.parse(item.pprice).toStringAsFixed(2)}',
-//                                                 style: TextStyle(
-//                                                   color: Theme.of(context)
-//                                                       .accentColor,
-//                                                   fontWeight: FontWeight.w700,
-//                                                 ).copyWith(color: Colors.green),
-//                                               ),
-// //                                                Padding(
-// //                                                  padding: const EdgeInsets.all(8.0),
-// //                                                  child: Row(
-// //                                                    mainAxisAlignment: MainAxisAlignment.center,
-// //                                                    crossAxisAlignment: CrossAxisAlignment.end,
-// //                                                    children: <Widget>[
-// //                                                      InkWell(
-// //                                                        onTap: (){
-// //                                                          if(i!=1){
-// //
-// //                                                            setState(() {
-// //                                                              i--;
-// //                                                            });
-// //                                                          }
-// //
-// //                                                        },
-// //                                                        child: Icon(
-// //                                                          Icons.remove,
-// //                                                          size: 24,
-// //                                                          color: Colors.grey.shade700,
-// //                                                        ),
-// //                                                      ),
-// //                                                      Container(
-// //                                                        color: Colors.grey.shade200,
-// //                                                        padding: const EdgeInsets.only(
-// //                                                            bottom: 2, right: 12, left: 12),
-// //                                                        child: Text(
-// //                                                            item.pQuantity==null?'1':'${i}'
-// //
-// //                                                        ),
-// //                                                      ),
-// //                                                      InkWell(
-// //                                                        onTap: (){
-// //
-// //                                                          setState(() {
-// //                                                            i++;
-// //                                                          });
-// //
-// //                                                        },
-// //                                                        child: Icon(
-// //                                                          Icons.add,
-// //                                                          size: 24,
-// //                                                          color: Colors.grey.shade700,
-// //                                                        ),
-// //                                                      )
-// //                                                    ],
-// //                                                  ),
-// //                                                )
-//                                             ],
-//                                           ),
-//                                         ),
-//                                       ],
-//                                     ),
-//                                   ),
-//                                   flex: 100,
-//                                 )
-//                               ],
-//                             ),
-//                           ),
-//                           Align(
-//                             alignment: Alignment.topRight,
-//                             child: Container(
-//                               width: 24,
-//                               height: 24,
-//                               alignment: Alignment.center,
-//                               margin: EdgeInsets.only(right: 10, top: 8),
-//                               child: InkWell(
-//                                 onTap: () {
-//                                   dbmanager.deleteProducts(item.id);
-//                                   Scaffold.of(context).showSnackBar(SnackBar(
-//                                       content: Text(" Product is remove"),
-//                                       duration: Duration(seconds: 1)));
-//                                   setState(() {
-//                                     prodctlist1.removeAt(index);
-// //                                      Constant.itemcount--;
-// //                                      Constant.totalAmount= Constant.totalAmount-double.parse(item.pprice);
-//                                     GroceryAppConstant.wishlist--;
-//                                     _countList(GroceryAppConstant.wishlist--);
-//                                   });
-//                                 },
-//                                 child: Icon(
-//                                   Icons.close,
-//                                   color: Colors.white,
-//                                   size: 20,
-//                                 ),
-//                               ),
-//                               decoration: BoxDecoration(
-//                                   borderRadius:
-//                                       BorderRadius.all(Radius.circular(4)),
-//                                   color: Colors.red),
-//                             ),
-//                           )
-//                         ],
-//                       )),
-//                 );
-//               } else {
-//                 return CircularProgressIndicator();
-//               }
-//             },
-//           )),
-// //          footer(context),
-//         ],
-//       ),
-//     );
-//   }
-
-//   footer(BuildContext context) {
-//     return Container(
-//       child: Column(
-//         crossAxisAlignment: CrossAxisAlignment.center,
-//         mainAxisAlignment: MainAxisAlignment.end,
-//         children: <Widget>[
-//           Row(
-//             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//             children: <Widget>[
-//               Container(
-//                 margin: EdgeInsets.only(left: 30),
-//                 child: Text(
-//                   "Total",
-//                   style: TextStyle(
-//                           fontWeight: FontWeight.w400, color: Colors.black)
-//                       .copyWith(color: Colors.grey, fontSize: 12),
-//                 ),
-//               ),
-//               Container(
-//                 margin: EdgeInsets.only(right: 30),
-//                 child: Text(
-//                   '\u{20B9} ${GroceryAppConstant.totalAmount}',
-//                   style: TextStyle(
-//                       fontWeight: FontWeight.w400,
-//                       color: Colors.greenAccent.shade700,
-//                       fontSize: 14),
-//                 ),
-//               ),
-//             ],
-//           ),
-//           SizedBox(height: 8),
-// //          RaisedButton(
-// //            onPressed: () {
-// //
-// //              if(Constant.isLogin){
-// //                Navigator.push(
-// //                  context,
-// //                  MaterialPageRoute(builder: (context) => DliveryInfo()),
-// //                );}
-// //
-// //              else{
-// //                Navigator.push(
-// //                  context,
-// //                  MaterialPageRoute(builder: (context) => SignInPage()),
-// //                );
-// //              }
-// //            },
-// //            color: Colors.amberAccent,
-// //            padding: EdgeInsets.only(top: 12, left: 60, right: 60, bottom: 12),
-// //            shape: RoundedRectangleBorder(
-// //                borderRadius: BorderRadius.all(Radius.circular(24))),
-// //            child: Text(
-// //              "Buy Now",
-// //
-// //            ),
-// //          ),
-//           SizedBox(height: 8),
-//         ],
-//       ),
-//       margin: EdgeInsets.only(top: 16),
-//     );
-//   }
-
-//   createHeader() {
-//     return Container(
-//       alignment: Alignment.topLeft,
-//       child: Text(
-//         "SHOPPING CART",
-//         style: CustomTextStyle.textFormFieldBold
-//             .copyWith(fontSize: 16, color: Colors.black),
-//       ),
-//       margin: EdgeInsets.only(left: 12, top: 12),
-//     );
-//   }
-
-//   createSubTitle() {
-//     return Container(
-//       alignment: Alignment.topLeft,
-//       child: Text(
-//         'Total (${GroceryAppConstant.itemcount}) Items',
-//         style: CustomTextStyle.textFormFieldBold
-//             .copyWith(fontSize: 12, color: Colors.grey),
-//       ),
-//       margin: EdgeInsets.only(left: 12, top: 4),
-//     );
-//   }
-
-//   String calDiscount(String totalamount) {
-//     setState(() {
-//       GroceryAppConstant.totalAmount = double.parse(totalamount);
-//     });
-//     return GroceryAppConstant.totalAmount.toStringAsFixed(2).toString();
-//   }
-
-//   Future _countList(int val) async {
-//     SharedPreferences pref = await SharedPreferences.getInstance();
-//     pref.setInt("wcount", val);
-//   }
-// }
+                        setState(() {
+                          prodctlist1!.removeAt(index);
+                          GroceryAppConstant.wishlist =
+                              GroceryAppConstant.wishlist > 0
+                                  ? GroceryAppConstant.wishlist - 1
+                                  : 0;
+                        });
+                      },
+                      background: Container(
+                        color: Colors.red,
+                        padding: const EdgeInsets.all(5.0),
+                        child: const Row(
+                          children: <Widget>[
+                            Padding(
+                              padding: EdgeInsets.only(left: 20.0),
+                              child: Icon(Icons.delete, color: Colors.white),
+                            ),
+                          ],
+                        ),
+                      ),
+                      secondaryBackground: Container(
+                        color: Colors.red,
+                        padding: const EdgeInsets.all(5.0),
+                        child: const Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: <Widget>[
+                            Padding(
+                              padding: EdgeInsets.only(right: 20.0),
+                              child: Icon(Icons.delete, color: Colors.white),
+                            ),
+                          ],
+                        ),
+                      ),
+                      child: InkWell(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  ProductDetails1(item.pid ?? ""),
+                            ),
+                          );
+                        },
+                        child: Container(
+                          margin: const EdgeInsets.only(
+                              left: 16, right: 16, top: 16),
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            borderRadius:
+                                BorderRadius.all(Radius.circular(16)),
+                          ),
+                          child: Row(
+                            children: <Widget>[
+                              Container(
+                                margin: const EdgeInsets.all(8),
+                                width: 110,
+                                height: 160,
+                                decoration: BoxDecoration(
+                                  borderRadius:
+                                      const BorderRadius.all(Radius.circular(14)),
+                                  color: Colors.blue.shade200,
+                                  image: item.pimage == null
+                                      ? null
+                                      : DecorationImage(
+                                          fit: BoxFit.cover,
+                                          image: NetworkImage(
+                                            GroceryAppConstant.Product_Imageurl +
+                                                item.pimage!,
+                                          ),
+                                        ),
+                                ),
+                                child: item.pimage == null
+                                    ? const Icon(Icons.image_outlined)
+                                    : null,
+                              ),
+                              Expanded(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(8.0),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      Text(
+                                        item.pname ?? 'name',
+                                        maxLines: 2,
+                                        softWrap: true,
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w400,
+                                          color: Colors.black,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        'COLOR ${item.pcolor ?? "-"}',
+                                        style: const TextStyle(
+                                          color: Colors.grey,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        'Size ${item.psize ?? "-"}',
+                                        style: const TextStyle(
+                                          color: Colors.grey,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        '\u{20B9} ${(double.tryParse(item.pprice ?? "") ?? 0).toStringAsFixed(2)}',
+                                        style: const TextStyle(
+                                          color: Colors.green,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+    );
+  }
+}

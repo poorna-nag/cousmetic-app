@@ -13,7 +13,7 @@ import 'package:royalmart/grocery/dbhelper/database_helper.dart';
 
 import 'package:royalmart/grocery/screen/ShowAddress.dart';
 import 'package:royalmart/grocery/screen/myorder.dart';
-import 'package:royalmart/grocery/BottomNavigation/wishlist.dart';
+import 'package:royalmart/grocery/screen/newWishlist.dart';
 
 import 'package:royalmart/grocery/screen/transaction_pin.dart';
 import 'package:royalmart/screen/wallecttransation.dart';
@@ -450,7 +450,7 @@ class _AppDrawerState extends State<AppDrawer> {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                  builder: (context) => WishList()),
+                                  builder: (context) => const NewWishList()),
                             );
                           } else {
                             Navigator.push(
