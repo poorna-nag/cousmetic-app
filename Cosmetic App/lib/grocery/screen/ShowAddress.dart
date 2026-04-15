@@ -280,7 +280,7 @@ class _ShowAddressState extends State<ShowAddress> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => UpDateAddress(address, widget.valu),
+                  builder: (context) => CheckOutPage(address),
                 ),
               );
             }
@@ -540,22 +540,15 @@ class _ShowAddressState extends State<ShowAddress> {
                         child: InkWell(
                           borderRadius: BorderRadius.circular(12),
                           onTap: () {
-                            if (GroceryAppConstant.latitude <= 0 ||
-                                GroceryAppConstant.longitude <= 0 ||
-                                GroceryAppConstant.latitude
-                                    .toString()
-                                    .startsWith('0') ||
-                                GroceryAppConstant.longitude
-                                    .toString()
-                                    .startsWith('0')) {
-                              showLongToast('Please Select Correct Address');
-                            } else {
+                            if (widget.valu == "0") {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
                                   builder: (context) => CheckOutPage(address),
                                 ),
                               );
+                            } else {
+                              showLongToast('Viewing from Profile');
                             }
                           },
                           child: Padding(

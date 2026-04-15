@@ -93,9 +93,11 @@ class GroceryAppState extends State<GroceryApp> {
       }
       if (Count == null) {
         GroceryAppConstant.groceryAppCartItemCount = 0;
+        AppConstent.cartCountNotifier.value = 0;
       } else {
         GroceryAppConstant.groceryAppCartItemCount = Count;
         countval = Count;
+        AppConstent.cartCountNotifier.value = Count;
       }
 //      print(Constant.carditemCount.toString()+"itemCount");
     });
@@ -428,87 +430,54 @@ class GroceryAppState extends State<GroceryApp> {
             ),
           ),
           actions: <Widget>[
-            InkWell(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const NewWishList()),
-                );
-              },
-              child: Container(
-                margin: EdgeInsets.only(right: 10),
-                child: Stack(
-                  children: <Widget>[
-                    Padding(
-                      padding: EdgeInsets.only(right: 8),
-                      child: Container(
-                        padding: EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              const Color.fromARGB(255, 227, 18, 109)
-                                  .withOpacity(0.15),
-                              const Color.fromARGB(255, 219, 29, 92)
-                                  .withOpacity(0.15),
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: GroceryAppColors.tela.withOpacity(0.2),
-                            width: 1,
-                          ),
-                        ),
-                        child: Icon(
-                          Icons.shopping_cart_rounded,
-                          color: GroceryAppColors.tela,
-                          size: 20,
-                        ),
+            ValueListenableBuilder<int>(
+              valueListenable: AppConstent.cartCountNotifier,
+              builder: (context, count, child) {
+                return Stack(
+                  alignment: Alignment.center,
+                  clipBehavior: Clip.none,
+                  children: [
+                    IconButton(
+                      icon: Icon(
+                        Icons.shopping_cart_outlined,
+                        color: const Color.fromARGB(255, 219, 24, 99),
+                        size: 26,
                       ),
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => WishList()),
+                        ).then((_) {
+                          gatinfoCount();
+                          getcartCount();
+                        });
+                      },
                     ),
-                    // Cart Badge with Pink Theme
-                    if (cc > 0)
+                    if (count > 0)
                       Positioned(
-                        right: 0,
-                        top: -7,
+                        right: 8,
+                        top: 8,
                         child: Container(
-                          padding: EdgeInsets.all(5),
+                          padding: EdgeInsets.all(4),
                           decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                Color(0xFFE91E63),
-                                Color(0xFFC2185B),
-                              ],
-                            ),
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Color(0xFFE91E63).withOpacity(0.5),
-                                blurRadius: 8,
-                                offset: Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          constraints: BoxConstraints(
-                            minWidth: 20,
-                            minHeight: 20,
+                            color: Colors.red,
+                            shape: BoxShape.circle,
                           ),
                           child: Text(
-                            '$cc',
+                            '$count',
                             style: TextStyle(
                               color: Colors.white,
-                              fontSize: 11,
+                              fontSize: 10,
                               fontWeight: FontWeight.bold,
                             ),
-                            textAlign: TextAlign.center,
                           ),
                         ),
                       ),
                   ],
-                ),
-              ),
+                );
+              },
             ),
+            SizedBox(width: 8),
           ],
         ),
 //              MyAppBar(

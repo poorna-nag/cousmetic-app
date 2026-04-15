@@ -1017,59 +1017,58 @@ class UserFilterDemoState extends State<UserFilterDemo> {
       String varient,
       String mv,
       String moq) {
-    try {
-      if (products2 == null) {
-//      print(pID+"......");
-//      print(p_name);
-//      print(image);
-//      print(price);
-//      print(quantity);
-//      print(c_val);
-//      print(p_size);
-//      print(p_disc);
-//      print(sgst);
-//      print(cgst);
-//      print(discount);
-//      print(dis_val);
-//      print(adminper);
-//      print(adminper_val);
-//      print(cost_price);
-        Future<int> val;
-        int value;
-        ProductsCart st = new ProductsCart(
-            pid: pID,
-            pname: p_name,
-            pimage: image,
-            pprice: (price * quantity).toString(),
-            pQuantity: quantity,
-            pcolor: c_val,
-            psize: p_size,
-            pdiscription: p_disc,
-            sgst: sgst,
-            cgst: cgst,
-            discount: discount,
-            discountValue: dis_val,
-            adminper: adminper,
-            adminpricevalue: adminper_val,
-            costPrice: cost_price,
-            shipping: shippingcharge,
-            totalQuantity: totalQun,
-            varient: varient,
-            mv: int.parse(mv),
-            moq: moq);
+    dbmanager.getProductList1(pID).then((usersFromServe) {
+      if (this.mounted) {
+        setState(() {
+          if (usersFromServe.length > 0) {
+            ProductsCart existingItem = usersFromServe[0];
+            int newQuantity = existingItem.pQuantity! + quantity;
 
-        dbmanager.insertStudent(st).then((id) => {
-              showLongToast(" Products  is upadte to cart ${id}' "),
-              setState(() {
-                FoodAppConstant.foodAppCartItemCount++;
-                foodCartItemCount(FoodAppConstant.foodAppCartItemCount);
-              })
+            // Calculate new price based on unit price
+            double unitPrice =
+                double.parse(existingItem.pprice!) / existingItem.pQuantity!;
+            double newPrice = unitPrice * newQuantity;
+
+            existingItem.pQuantity = newQuantity;
+            existingItem.pprice = newPrice.toStringAsFixed(2);
+
+            dbmanager.updateStudent1(existingItem).then((id) {
+              showLongToast("Product quantity updated in cart");
             });
+          } else {
+            ProductsCart st = new ProductsCart(
+                pid: pID,
+                pname: p_name,
+                pimage: image,
+                pprice: (price * quantity).toString(),
+                pQuantity: quantity,
+                pcolor: c_val,
+                psize: p_size,
+                pdiscription: p_disc,
+                sgst: sgst,
+                cgst: cgst,
+                discount: discount,
+                discountValue: dis_val,
+                adminper: adminper,
+                adminpricevalue: adminper_val,
+                costPrice: cost_price,
+                shipping: shippingcharge,
+                totalQuantity: totalQun,
+                varient: varient,
+                mv: int.parse(mv),
+                moq: moq);
 
-        // Future<int> value= dbmanager.insertStudent(st);
-
+            dbmanager.insertStudent(st).then((id) => {
+                  showLongToast("Product added to your cart"),
+                  setState(() {
+                    FoodAppConstant.foodAppCartItemCount++;
+                    foodCartItemCount(FoodAppConstant.foodAppCartItemCount);
+                  })
+                });
+          }
+        });
       }
-    } catch (Exception) {}
+    });
   }
 
   String calGst(String byprice, String sgst) {

@@ -10,6 +10,7 @@ import 'package:flutter_pagewise/flutter_pagewise.dart';
 
 import 'package:royalmart/grocery/screen/SearchScreen.dart';
 import 'package:royalmart/grocery/screen/detailpage.dart';
+import 'package:royalmart/constent/app_constent.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class Screen2 extends StatefulWidget {
@@ -27,6 +28,7 @@ class _ScreenState extends State<Screen2> {
   @override
   void initState() {
     checkmvid();
+    gatinfoCount();
     super.initState();
   }
 
@@ -652,13 +654,6 @@ class _ScreenState extends State<Screen2> {
                                       entry.quantityInStock ?? "",
                                       entry.youtube ?? "",
                                       entry.mv ?? "");
-
-                                  setState(() {
-                                    GroceryAppConstant
-                                        .groceryAppCartItemCount++;
-                                    groceryCartItemCount(GroceryAppConstant
-                                        .groceryAppCartItemCount);
-                                  });
                                 } else {
                                   Navigator.push(
                                     context,
@@ -1173,47 +1168,59 @@ class _ScreenState extends State<Screen2> {
       String totalQun,
       String varient,
       String mv) {
-    if (products2 == null) {
-//      print(pID+"......");
-//      print(p_name);
-//      print(image);
-//      print(price);
-//      print(quantity);
-//      print(c_val);
-//      print(p_size);
-//      print(p_disc);
-//      print(sgst);
-//      print(cgst);
-//      print(discount);
-//      print(dis_val);
-//      print(adminper);
-//      print(adminper_val);
-//      print(cost_price);
-      ProductsCart st = new ProductsCart(
-          pid: pID,
-          pname: p_name,
-          pimage: image,
-          pprice: (price * quantity).toString(),
-          pQuantity: quantity,
-          pcolor: c_val,
-          psize: p_size,
-          pdiscription: p_disc,
-          sgst: sgst,
-          cgst: cgst,
-          discount: discount,
-          discountValue: dis_val,
-          adminper: adminper,
-          adminpricevalue: adminper_val,
-          costPrice: cost_price,
-          shipping: shippingcharge,
-          totalQuantity: totalQun,
-          varient: varient,
-          mv: int.parse(mv));
-      dbmanager.insertStudent(st).then((id) => {
-            showLongToast(" Products  is added to cart "),
-            print(' Added to Db ${id}')
-          });
-    }
+    dbmanager.getProductList1(pID).then((usersFromServe) {
+      if (this.mounted) {
+        setState(() {
+          if (usersFromServe.length > 0) {
+            ProductsCart existingItem = usersFromServe[0];
+            int newQuantity = existingItem.pQuantity! + quantity;
+
+            // Calculate new price based on unit price
+            double unitPrice =
+                double.parse(existingItem.pprice!) / existingItem.pQuantity!;
+            double newPrice = unitPrice * newQuantity;
+
+            existingItem.pQuantity = newQuantity;
+            existingItem.pprice = newPrice.toStringAsFixed(2);
+
+            dbmanager.updateStudent1(existingItem).then((id) {
+              showLongToast("Product quantity updated in cart");
+            });
+          } else {
+            ProductsCart st = new ProductsCart(
+                pid: pID,
+                pname: p_name,
+                pimage: image,
+                pprice: (price * quantity).toString(),
+                pQuantity: quantity,
+                pcolor: c_val,
+                psize: p_size,
+                pdiscription: p_disc,
+                sgst: sgst,
+                cgst: cgst,
+                discount: discount,
+                discountValue: dis_val,
+                adminper: adminper,
+                adminpricevalue: adminper_val,
+                costPrice: cost_price,
+                shipping: shippingcharge,
+                totalQuantity: totalQun,
+                varient: varient,
+                mv: int.parse(mv));
+            dbmanager.insertStudent(st).then((id) {
+              showLongToast("Product added to your cart");
+              setState(() {
+                GroceryAppConstant.groceryAppCartItemCount++;
+                groceryCartItemCount(
+                    GroceryAppConstant.groceryAppCartItemCount);
+                AppConstent.cc++;
+                pref?.setInt("cc", AppConstent.cc);
+              });
+            });
+          }
+        });
+      }
+    });
   }
 
   String calGst(String byprice, String sgst) {

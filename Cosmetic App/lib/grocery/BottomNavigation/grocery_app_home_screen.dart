@@ -254,11 +254,10 @@ class GroceryAppHomeScreenState extends State<GroceryAppHomeScreen> {
     DatabaseHelper.getTopProduct("top", "50").then((usersFromServe) {
       if (this.mounted) {
         setState(() {
-          products1 =
-              usersFromServe!; // Changed: Now trending products go to featured section
+          topProducts = usersFromServe!; // Top/trending products for the main grid
           // Filter out any duplicates in initial load
           Set<String> seenIds = <String>{};
-          products1 = products1.where((product) {
+          topProducts = topProducts.where((product) {
             String productId = product.productIs ?? "";
             if (productId.isEmpty || seenIds.contains(productId)) {
               return false;
@@ -266,8 +265,7 @@ class GroceryAppHomeScreenState extends State<GroceryAppHomeScreen> {
             seenIds.add(productId);
             return true;
           }).toList();
-          print("Loaded ${products1.length} initial trending products");
-//          ScreenState.topProducts.add(topProducts[0]);
+          print("Loaded ${topProducts.length} top products for main grid");
         });
       }
     });
@@ -282,9 +280,21 @@ class GroceryAppHomeScreenState extends State<GroceryAppHomeScreen> {
     DatabaseHelper.getfeature("yes", "10").then((usersFromServe) {
       if (this.mounted) {
         setState(() {
-          topProducts =
-              usersFromServe!; // Changed: Now featured products go to trending section
-//          ScreenState.topProducts.add(topProducts[0]);
+          products1 = usersFromServe ?? []; // Featured products for horizontal section
+          // If no featured products, fall back to showing all products
+          if (products1.isEmpty) {
+            print("No featured products found, loading all products as fallback");
+            DatabaseHelper.getTopProduct1("new", "50").then((fallbackProducts) {
+              if (this.mounted) {
+                setState(() {
+                  products1 = fallbackProducts ?? [];
+                  print("Loaded ${products1.length} fallback products for featured section");
+                });
+              }
+            });
+          } else {
+            print("Loaded ${products1.length} featured products");
+          }
         });
       }
     });
@@ -377,7 +387,7 @@ class GroceryAppHomeScreenState extends State<GroceryAppHomeScreen> {
         if (newProducts.isNotEmpty) {
           // Create a set of existing product IDs to check for duplicates
           Set<String> existingProductIds =
-              products1.map((p) => p.productIs ?? "").toSet();
+              topProducts.map((p) => p.productIs ?? "").toSet();
 
           // Filter out products that already exist
           List<Products> uniqueNewProducts = newProducts.where((product) {
@@ -388,11 +398,11 @@ class GroceryAppHomeScreenState extends State<GroceryAppHomeScreen> {
 
           if (uniqueNewProducts.isNotEmpty) {
             setState(() {
-              products1.addAll(uniqueNewProducts);
+              topProducts.addAll(uniqueNewProducts);
               _isLoadingMoreTrending = false;
             });
             print(
-                "Added ${uniqueNewProducts.length} new unique trending products. Total: ${products1.length}");
+                "Added ${uniqueNewProducts.length} new unique trending products. Total: ${topProducts.length}");
           } else {
             // No new unique products found, stop loading more
             setState(() {
@@ -518,6 +528,8 @@ class GroceryAppHomeScreenState extends State<GroceryAppHomeScreen> {
                                 ),
                               ),
                             ),
+                            SizedBox(width: 8),
+
                           ],
                         ),
                         SizedBox(height: 12),
@@ -1252,9 +1264,9 @@ class GroceryAppHomeScreenState extends State<GroceryAppHomeScreen> {
                                                 context,
                                                 MaterialPageRoute(
                                                   builder: (context) =>
-                                                      VendorList(
+                                                      Screen2(
                                                     list1[index].pcatId ?? "",
-                                                    "Vendor List",
+                                                    list1[index].pCats ?? "Products",
                                                   ),
                                                 ),
                                               );
@@ -4787,45 +4799,49 @@ class GroceryAppHomeScreenState extends State<GroceryAppHomeScreen> {
       String cost_price,
       String shippingcharge,
       String totalQun) {
-    if (products2 == null) {
-//      print(pID+"......");
-//      print(p_name);
-//      print(image);
-//      print(price);
-//      print(quantity);
-//      print(c_val);
-//      print(p_size);
-//      print(p_disc);
-//      print(sgst);
-//      print(cgst);
-//      print(discount);
-//      print(dis_val);
-//      print(adminper);
-//      print(adminper_val);
-//      print(cost_price);
-      ProductsCart st = new ProductsCart(
-          pid: pID,
-          pname: p_name,
-          pimage: image,
-          pprice: (price * quantity).toString(),
-          pQuantity: quantity,
-          pcolor: c_val,
-          psize: p_size,
-          pdiscription: p_disc,
-          sgst: sgst,
-          cgst: cgst,
-          discount: discount,
-          discountValue: dis_val,
-          adminper: adminper,
-          adminpricevalue: adminper_val,
-          costPrice: cost_price,
-          shipping: shippingcharge,
-          totalQuantity: totalQun);
-      dbmanager.insertStudent(st).then((id) => {
-            showLongToast(" Products  is added to cart "),
-            print(' Added to Db ${id}')
-          });
-    }
+    dbmanager.getProductList1(pID).then((usersFromServe) {
+      if (this.mounted) {
+        setState(() {
+          if (usersFromServe.length > 0) {
+            ProductsCart existingItem = usersFromServe[0];
+            int newQuantity = existingItem.pQuantity! + quantity;
+            
+            // Calculate new price based on unit price
+            double unitPrice = double.parse(existingItem.pprice!) / existingItem.pQuantity!;
+            double newPrice = unitPrice * newQuantity;
+
+            existingItem.pQuantity = newQuantity;
+            existingItem.pprice = newPrice.toStringAsFixed(2);
+
+            dbmanager.updateStudent1(existingItem).then((id) {
+              showLongToast("Product quantity updated in cart");
+            });
+          } else {
+            ProductsCart st = new ProductsCart(
+                pid: pID,
+                pname: p_name,
+                pimage: image,
+                pprice: (price * quantity).toString(),
+                pQuantity: quantity,
+                pcolor: c_val,
+                psize: p_size,
+                pdiscription: p_disc,
+                sgst: sgst,
+                cgst: cgst,
+                discount: discount,
+                discountValue: dis_val,
+                adminper: adminper,
+                adminpricevalue: adminper_val,
+                costPrice: cost_price,
+                shipping: shippingcharge,
+                totalQuantity: totalQun);
+            dbmanager.insertStudent(st).then((id) => {
+                  showLongToast("Product added to your cart"),
+                });
+          }
+        });
+      }
+    });
   }
 
   String calGst(String byprice, String sgst) {

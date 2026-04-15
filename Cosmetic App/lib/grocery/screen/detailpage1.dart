@@ -1993,32 +1993,63 @@ class _ProductDetailsState extends State<ProductDetails1> {
 //  String costPrice;
 
   void _addToproducts(BuildContext context) {
-    if (products == null) {
-      ProductsCart st = new ProductsCart(
-          pid: productdetails[0].productIs,
-          pname: productdetails[0].productName,
-          pimage: url,
-          pprice: (totalmrp! * _count).toString(),
-          pQuantity: _count,
-          pcolor: _dropDownValue,
-          psize: _dropDownValue1,
-          pdiscription: productdetails[0].productDescription,
-          sgst: sgst1.toString(),
-          cgst: cgst1.toString(),
-          discount: productdetails[0].discount,
-          discountValue: dicountValue.toString(),
-          adminper: productdetails[0].msrp,
-          adminpricevalue: admindiscountprice.toString(),
-          costPrice: total.toString(),
-          shipping: productdetails[0].shipping,
-          totalQuantity: productdetails[0].quantityInStock,
-          varient: textval,
-          mv: int.parse(productdetails[0].mv!),
-          moq: '');
-      dbmanager
-          .insertStudent(st)
-          .then((id) => {print('Student Added to Db ${id}')});
-    }
+    dbmanager.getProductList1(productdetails[0].productIs!).then((usersFromServe) {
+      if (mounted) {
+        setState(() {
+          if (usersFromServe.length > 0) {
+            ProductsCart existingItem = usersFromServe[0];
+            int newQuantity = existingItem.pQuantity! + _count;
+            double unitPrice =
+                double.parse(existingItem.pprice!) / existingItem.pQuantity!;
+            double newPrice = unitPrice * newQuantity;
+
+            existingItem.pQuantity = newQuantity;
+            existingItem.pprice = newPrice.toStringAsFixed(2);
+
+            dbmanager.updateStudent1(existingItem).then((id) {
+              showLongToast("Product quantity updated in cart");
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => WishList(),
+                ),
+              );
+            });
+          } else {
+            ProductsCart st = new ProductsCart(
+                pid: productdetails[0].productIs,
+                pname: productdetails[0].productName,
+                pimage: url,
+                pprice: (totalmrp! * _count).toString(),
+                pQuantity: _count,
+                pcolor: _dropDownValue,
+                psize: _dropDownValue1,
+                pdiscription: productdetails[0].productDescription,
+                sgst: sgst1.toString(),
+                cgst: cgst1.toString(),
+                discount: productdetails[0].discount,
+                discountValue: dicountValue.toString(),
+                adminper: productdetails[0].msrp,
+                adminpricevalue: admindiscountprice.toString(),
+                costPrice: total.toString(),
+                shipping: productdetails[0].shipping,
+                totalQuantity: productdetails[0].quantityInStock,
+                varient: textval,
+                mv: int.parse(productdetails[0].mv!),
+                moq: '');
+            dbmanager.insertStudent(st).then((id) {
+              showLongToast("Product added to cart");
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => WishList(),
+                ),
+              );
+            });
+          }
+        });
+      }
+    });
   }
 
   WishlistsCart? nproducts;

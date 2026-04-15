@@ -228,6 +228,7 @@ Future groceryCartItemCount(int val) async {
   SharedPreferences pref = await SharedPreferences.getInstance();
 
   pref.setInt("itemCount", val);
+  AppConstent.cartCountNotifier.value = val;
   log(val.toString() + "....");
 }
 

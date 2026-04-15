@@ -1387,32 +1387,52 @@ class ProductDetailsState extends State<ProductDetails> {
 //  String adminpricevalue;
 //  String costPrice;
   void _addToproducts(BuildContext context) {
-    if (products == null) {
-      print((totalmrp! * _count).toString() + "............");
-      ProductsCart st = new ProductsCart(
-          pid: widget.plist.productIs,
-          pname: widget.plist.productName,
-          pimage: url,
-          pprice: (totalmrp! * _count).toString(),
-          pQuantity: _count,
-          pcolor: _dropDownValue != null ? _dropDownValue : "",
-          psize: _dropDownValue1 != null ? _dropDownValue1 : "",
-          pdiscription: widget.plist.productDescription,
-          sgst: sgst1.toString(),
-          cgst: cgst1.toString(),
-          discount: widget.plist.discount,
-          discountValue: dicountValue.toString(),
-          adminper: widget.plist.msrp,
-          adminpricevalue: admindiscountprice.toString(),
-          costPrice: total.toString(),
-          shipping: widget.plist.shipping,
-          totalQuantity: widget.plist.quantityInStock,
-          varient: textval,
-          mv: int.parse(widget.plist.mv!));
-      dbmanager
-          .insertStudent(st)
-          .then((id) => {print('Student Added to Db ${id}')});
-    }
+    dbmanager.getProductList1(widget.plist.productIs!).then((usersFromServe) {
+      if (this.mounted) {
+        setState(() {
+          if (usersFromServe.length > 0) {
+            ProductsCart existingItem = usersFromServe[0];
+            int newQuantity = existingItem.pQuantity! + _count;
+            
+            // Calculate new price based on unit price
+            double unitPrice = double.parse(existingItem.pprice!) / existingItem.pQuantity!;
+            double newPrice = unitPrice * newQuantity;
+
+            existingItem.pQuantity = newQuantity;
+            existingItem.pprice = newPrice.toStringAsFixed(2);
+
+            dbmanager.updateStudent1(existingItem).then((id) {
+              showLongToast("Product quantity updated in cart");
+            });
+          } else {
+            ProductsCart st = new ProductsCart(
+                pid: widget.plist.productIs,
+                pname: widget.plist.productName,
+                pimage: url,
+                pprice: (totalmrp! * _count).toString(),
+                pQuantity: _count,
+                pcolor: _dropDownValue != null ? _dropDownValue : "",
+                psize: _dropDownValue1 != null ? _dropDownValue1 : "",
+                pdiscription: widget.plist.productDescription,
+                sgst: sgst1.toString(),
+                cgst: cgst1.toString(),
+                discount: widget.plist.discount,
+                discountValue: dicountValue.toString(),
+                adminper: widget.plist.msrp,
+                adminpricevalue: admindiscountprice.toString(),
+                costPrice: total.toString(),
+                shipping: widget.plist.shipping,
+                totalQuantity: widget.plist.quantityInStock,
+                varient: textval,
+                mv: int.parse(widget.plist.mv!));
+            dbmanager.insertStudent(st).then((id) {
+              showLongToast("Product added to your cart");
+              print('Student Added to Db ${id}');
+            });
+          }
+        });
+      }
+    });
   }
 
   void _addToproducts1(BuildContext context) {

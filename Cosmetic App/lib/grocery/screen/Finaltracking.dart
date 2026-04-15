@@ -991,8 +991,8 @@ class FinalOrderTracker extends StatelessWidget {
                             elevation: 3,
                           ),
                           onPressed: () {
-                            showDilogue(context);
                             val = "can";
+                            showDilogue(context);
                           },
                           child: Text(
                             "Cancel",
@@ -1020,8 +1020,8 @@ class FinalOrderTracker extends StatelessWidget {
                         elevation: 3,
                       ),
                       onPressed: () {
-                        showDilogue(context);
                         val = "rep";
+                        showDilogue(context);
                       },
                       child: Text(
                         "Return",
@@ -1123,61 +1123,135 @@ class FinalOrderTracker extends StatelessWidget {
   double? _ratingController;
 
   showDilogue(BuildContext context) {
-    Dialog errorDialog = Dialog(
-      shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12.0)), //this right here
-      child: Container(
-        height: 250.0,
-        width: 300.0,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            Form(
-              key: _formKey12,
-              child: Padding(
-                  padding: EdgeInsets.all(10.0),
-                  child: TextFormField(
-                      maxLines: 4,
-//                    keyboardType: TextInputType.number, // Use mobile input type for emails.
-                      controller: resignofcause,
-                      validator: (String? value) {
-                        // print("Length${value.length}");
-                        if (value == null ||
-                            value.isEmpty && value.length > 10) {
-                          return " Please enter the  resion";
-                        }
-                      },
-                      decoration: new InputDecoration(
-                        hintText: 'Resion',
-                        labelText: 'Please mention resion',
-                        focusedBorder: OutlineInputBorder(
-                          borderSide:
-                              BorderSide(color: Colors.black54, width: 3.0),
-                        ),
-
-//                                      icon: new Icon(Icons.queue_play_next),
-                        enabledBorder: OutlineInputBorder(
-                          borderSide:
-                              BorderSide(color: Colors.black54, width: 3.0),
-                        ),
-                      ))),
-            ),
-            TextButton(
-                onPressed: () {
-                  cancleandRefund(val, context);
-                  Navigator.of(context).pop();
-                },
-                child: Text(
-                  'Submit !',
-                  style:
-                      TextStyle(color: GroceryAppColors.pink, fontSize: 18.0),
-                ))
-          ],
-        ),
-      ),
-    );
     showDialog(
-        context: context, builder: (BuildContext context) => errorDialog);
+      context: context,
+      builder: (BuildContext context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.0)),
+          child: Container(
+            padding: EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text(
+                  val == "can" ? "Cancel Order" : "Return Order",
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: GroceryAppColors.black,
+                  ),
+                ),
+                SizedBox(height: 8),
+                Text(
+                  "Please provide a reason for this request",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.grey[600],
+                    fontSize: 14,
+                  ),
+                ),
+                SizedBox(height: 24),
+                Form(
+                  key: _formKey12,
+                  child: TextFormField(
+                    maxLines: 3,
+                    controller: resignofcause,
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return "Please enter a reason";
+                      }
+                      if (value.trim().length < 5) {
+                        return "Reason is too short";
+                      }
+                      return null;
+                    },
+                    decoration: InputDecoration(
+                      hintText: 'Enter your reason here...',
+                      filled: true,
+                      fillColor: Colors.grey[50],
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(color: Color(0xFFE91E63), width: 1.5),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(color: Colors.grey[200]!, width: 1.5),
+                      ),
+                      errorBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(color: Colors.red[300]!, width: 1.5),
+                      ),
+                      focusedErrorBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(color: Colors.red, width: 1.5),
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(height: 24),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: Text(
+                          "Dismiss",
+                          style: TextStyle(color: Colors.grey[600], fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [Color(0xFFE91E63), Color(0xFFF06292)],
+                          ),
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Color(0xFFE91E63).withOpacity(0.3),
+                              blurRadius: 8,
+                              offset: Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.transparent,
+                            shadowColor: Colors.transparent,
+                            padding: EdgeInsets.symmetric(vertical: 12),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
+                          onPressed: () {
+                            if (_formKey12.currentState!.validate()) {
+                              cancleandRefund(val, context);
+                              Navigator.of(context).pop();
+                            }
+                          },
+                          child: Text(
+                            "Submit",
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   cancleandRefund(String val, BuildContext context) async {
@@ -1191,18 +1265,28 @@ class FinalOrderTracker extends StatelessWidget {
     map['status'] = val;
     map['note'] = resignofcause.text;
     map['api_id'] = GroceryAppConstant.Shop_id;
-    final response = await http.post(Uri.parse(link), body: map);
-    if (response.statusCode == 200) {
-      var responseData = json.decode(response.body);
-      print(responseData.toString());
-      CancleandRefund user =
-          CancleandRefund.fromJson(jsonDecode(response.body));
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => TrackOrder()),
-      );
-
-      showLongToast(user.message.toString());
+    
+    try {
+      final response = await http.post(Uri.parse(link), body: map);
+      if (response.statusCode == 200) {
+        var responseData = json.decode(response.body);
+        print("Cancel Response: $responseData");
+        
+        CancleandRefund user = CancleandRefund.fromJson(responseData);
+        
+        showLongToast(user.message ?? "Request submitted successfully");
+        
+        // Return to order list and refresh
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (context) => TrackOrder()),
+          (route) => route.isFirst,
+        );
+      } else {
+        showLongToast("Server returned error: ${response.statusCode}");
+      }
+    } catch (e) {
+      showLongToast("Error: $e");
     }
   }
 
@@ -1218,7 +1302,7 @@ class FinalOrderTracker extends StatelessWidget {
     map['user_id'] = GroceryAppConstant.user_id;
     map['X-Api-Key'] = GroceryAppConstant.API_KEY;
     map['stars'] =
-        (_ratingController!.toStringAsFixed(GroceryAppConstant.val)).toString();
+        (_ratingController?.toStringAsFixed(0) ?? "1");
     map['review'] = resignofcause1.text;
     map['shop_id'] = GroceryAppConstant.Shop_id;
     map['product'] = id;

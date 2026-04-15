@@ -185,8 +185,9 @@ class _CgategorywiseState extends State<Cgategorywise> {
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                        builder: (context) => VendorList(
-                                            item.pcatId ?? "", "Vendor List")),
+                                        builder: (context) => Screen2(
+                                            item.pcatId ?? "",
+                                            item.pCats ?? "Products")),
                                   );
                                 },
                                 child: Container(
