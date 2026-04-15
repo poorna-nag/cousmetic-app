@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:developer';
+import 'package:flutter/services.dart';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -13,12 +14,9 @@ import 'package:royalmart/Auth/widgets/customappbar.dart';
 import 'package:royalmart/Auth/widgets/responsive_ui.dart';
 import 'package:royalmart/Auth/widgets/textformfield.dart';
 import 'package:royalmart/General/AppConstant.dart';
-import 'package:royalmart/General/Home.dart';
 import 'package:royalmart/grocery/General/AppConstant.dart';
 import 'package:royalmart/grocery/General/Home.dart';
 import 'package:royalmart/model/LoginModal.dart';
-import 'package:royalmart/screen/home_page.dart';
-import 'package:royalmart/screen/vendor_categories.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'Form6.dart';
@@ -49,6 +47,7 @@ class _SignInScreenState extends State<SignInScreen> {
   TextEditingController nameController = TextEditingController();
   TextEditingController passwordController = TextEditingController();
   GlobalKey<FormState> _key = GlobalKey();
+
   void _showLongToast(String s) {
     Fluttertoast.showToast(
       msg: s,
@@ -57,90 +56,99 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   Future _getEmployee() async {
-    SharedPreferences pref = await SharedPreferences.getInstance();
+    try {
+      SharedPreferences pref = await SharedPreferences.getInstance();
 
-    var map = new Map<String, dynamic>();
-    map['shop_id'] = FoodAppConstant.Shop_id;
-    map['mobile'] = nameController.text;
-    map['password'] = passwordController.text;
+      var map = new Map<String, dynamic>();
+      map['shop_id'] = FoodAppConstant.Shop_id;
+      map['mobile'] = nameController.text;
+      map['password'] = passwordController.text;
 
-    final response = await http.post(
-        (Uri.parse(FoodAppConstant.base_url + 'api/login.php')),
-        body: map);
-    if (response.statusCode == 200) {
-      log("mid" + response.body.toString());
-      final jsonBody = json.decode(response.body);
+      final response = await http.post(
+          (Uri.parse(FoodAppConstant.base_url + 'api/login.php')),
+          body: map);
+      
+      if (response.statusCode == 200) {
+        log("mid" + response.body.toString());
+        final jsonBody = json.decode(response.body);
 
-      loginModal user = loginModal.fromJson(jsonDecode(response.body));
-      print(jsonBody.toString());
-      if (user.message.toString() == "Login is Successful") {
-        setState(() {
-          flag = false;
-        });
-        _showLongToast(user.message ?? "");
-        FoodAppConstant.email = jsonBody["email"];
-        FoodAppConstant.name = jsonBody["name"];
-        FoodAppConstant.Mobile = jsonBody["username"];
-        FoodAppConstant.isLogin = true;
-        FoodAppConstant.image = jsonBody["pp"];
-        FoodAppConstant.address = jsonBody["address"];
-        FoodAppConstant.city = jsonBody["city"];
-        GroceryAppConstant.user_id = jsonBody["user_id"];
-        pref.setString("email", user.email ?? "");
-        pref.setString("name", user.name ?? "");
-        pref.setString("city", user.city ?? "");
-        pref.setString("address", user.address ?? "");
-        pref.setString("sex", user.sex ?? "");
-        pref.setString("mobile", user.username ?? "");
-        pref.setString("pin", user.pincode ?? "");
-        pref.setString("user_id", user.user_id ?? "");
-        pref.setString("pp", user.pp ?? "");
-        FoodAppConstant.mobile = nameController.text;
-        FoodAppConstant.address = user.address ?? "";
-        pref.setBool("isLogin", true);
-        ////////-----------------------------////
-        ///
-        ///
-        ///
-        pref.setString("mname", user.membershipname ?? "");
-        pref.setString("mBonus", user.membershipjoinBonus ?? "");
-        pref.setString("mJfee", user.membershipjoinFee ?? "");
-        pref.setString("mDiscription", user.membershipdescription ?? "");
-        pref.setString("mvalidity", user.membershipvalidity ?? "");
-        pref.setString("mDjoinAmount", user.membershipdirectJoinAmnt ?? "");
-        pref.setString("mDjoin", user.membershipdirectJoin ?? "");
-        pref.setString("prime", user.prime ?? "");
-        pref.setString("mID", user.membershipid ?? "");
+        loginModal user = loginModal.fromJson(jsonBody);
+        print(jsonBody.toString());
+        if (user.message.toString() == "Login is Successful") {
+          setState(() {
+            flag = false;
+          });
+          _showLongToast(user.message ?? "");
+          
+          // Set values to AppConstants with null checks
+          FoodAppConstant.email = jsonBody["email"]?.toString() ?? "";
+          FoodAppConstant.name = jsonBody["name"]?.toString() ?? "";
+          FoodAppConstant.Mobile = jsonBody["username"]?.toString() ?? "";
+          FoodAppConstant.isLogin = true;
+          FoodAppConstant.image = jsonBody["pp"]?.toString() ?? "";
+          FoodAppConstant.address = jsonBody["address"]?.toString() ?? "";
+          FoodAppConstant.city = jsonBody["city"]?.toString() ?? "";
+          FoodAppConstant.user_id = jsonBody["user_id"]?.toString() ?? "";
+          
+          GroceryAppConstant.user_id = jsonBody["user_id"]?.toString() ?? "";
+          GroceryAppConstant.isLogin = true;
+          GroceryAppConstant.email = user.email ?? "";
+          GroceryAppConstant.name = user.name ?? "";
+          GroceryAppConstant.image = user.pp ?? "";
+          GroceryAppConstant.mid = user.membershipid ?? "";
 
-        ///////////////////
-        ///
-        ///
-        ///
-        ///
-        print(user.user_id);
-        GroceryAppConstant.isLogin = true;
-        GroceryAppConstant.email = user.email ?? "";
-        GroceryAppConstant.name = user.name ?? "";
-        GroceryAppConstant.user_id = user.user_id ?? "";
-        GroceryAppConstant.image = user.pp ?? "";
-        GroceryAppConstant.mid = user.membershipid ?? "";
+          // Save to SharedPreferences
+          pref.setString("email", user.email ?? "");
+          pref.setString("name", user.name ?? "");
+          pref.setString("city", user.city ?? "");
+          pref.setString("address", user.address ?? "");
+          pref.setString("sex", user.sex ?? "");
+          pref.setString("mobile", user.username ?? "");
+          pref.setString("pin", user.pincode ?? "");
+          pref.setString("user_id", user.user_id ?? "");
+          pref.setString("pp", user.pp ?? "");
+          pref.setBool("isLogin", true);
+          
+          pref.setString("mname", user.membershipname ?? "");
+          pref.setString("mBonus", user.membershipjoinBonus ?? "");
+          pref.setString("mJfee", user.membershipjoinFee ?? "");
+          pref.setString("mDiscription", user.membershipdescription ?? "");
+          pref.setString("mvalidity", user.membershipvalidity ?? "");
+          pref.setString("mDjoinAmount", user.membershipdirectJoinAmnt ?? "");
+          pref.setString("mDjoin", user.membershipdirectJoin ?? "");
+          pref.setString("prime", user.prime ?? "");
+          pref.setString("mID", user.membershipid ?? "");
 
-        // pref.setString("pp", user.username);
-
-//        pref.setString("mobile",phoneController.text);
-
-        Navigator.pushAndRemoveUntil(
-            context,
-            MaterialPageRoute(builder: (context) => GroceryApp()),
-            (route) => false);
+          Navigator.pushAndRemoveUntil(
+              context,
+              MaterialPageRoute(builder: (context) => GroceryApp()),
+              (route) => false);
+        } else {
+          _showLongToast(user.message ?? "Login failed");
+          setState(() {
+            flag = false;
+          });
+        }
       } else {
-        _showLongToast(user.message ?? "");
         setState(() {
           flag = false;
         });
+        _showLongToast("Server error: ${response.statusCode}");
       }
-    } else
-      throw Exception("Unable to get Employee list");
+    } catch (e) {
+      log("Login Error: $e");
+      setState(() {
+        flag = false;
+      });
+      _showLongToast("Login error. Please try again.");
+    }
+  }
+
+  void _skipLoginAndNavigateToHome() {
+    Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (context) => GroceryApp()),
+        (route) => false);
   }
 
   @override
@@ -280,9 +288,13 @@ class _SignInScreenState extends State<SignInScreen> {
                         _buildModernTextField(
                           controller: nameController,
                           label: "Mobile Number",
-                          hint: "Enter your mobile number",
+                          hint: "Enter 10 digit mobile number",
                           icon: Icons.phone_android_rounded,
                           keyboardType: TextInputType.phone,
+                          maxLength: 10,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly
+                          ],
                         ),
 
                         SizedBox(height: 20),
@@ -477,6 +489,8 @@ class _SignInScreenState extends State<SignInScreen> {
     required IconData icon,
     bool obscureText = false,
     TextInputType keyboardType = TextInputType.text,
+    int? maxLength,
+    List<TextInputFormatter>? inputFormatters,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -512,6 +526,8 @@ class _SignInScreenState extends State<SignInScreen> {
             controller: controller,
             obscureText: obscureText,
             keyboardType: keyboardType,
+            maxLength: maxLength,
+            inputFormatters: inputFormatters,
             style: TextStyle(
               fontSize: _large! ? 16 : (_medium! ? 14 : 12),
               color: FoodAppColors.black,
@@ -530,6 +546,7 @@ class _SignInScreenState extends State<SignInScreen> {
               border: InputBorder.none,
               contentPadding:
                   EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              counterText: "",
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide(
@@ -545,503 +562,6 @@ class _SignInScreenState extends State<SignInScreen> {
           ),
         ),
       ],
-    );
-  }
-
-  Widget modernTextField({
-    required TextEditingController controller,
-    required String label,
-    required IconData icon,
-    bool obscureText = false,
-    TextInputType keyboardType = TextInputType.text,
-  }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: FoodAppColors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: FoodAppColors.lightGray.withOpacity(0.3),
-          width: 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: FoodAppColors.tela.withOpacity(0.05),
-            blurRadius: 10,
-            spreadRadius: 1,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      child: TextFormField(
-        controller: controller,
-        obscureText: obscureText,
-        keyboardType: keyboardType,
-        style: TextStyle(
-          fontSize: _large! ? 16 : (_medium! ? 14 : 12),
-          color: FoodAppColors.black,
-        ),
-        decoration: InputDecoration(
-          labelText: label,
-          labelStyle: TextStyle(
-            color: FoodAppColors.darkGray,
-            fontSize: _large! ? 14 : (_medium! ? 12 : 10),
-          ),
-          prefixIcon: Icon(
-            icon,
-            color: FoodAppColors.tela,
-            size: _large! ? 24 : (_medium! ? 22 : 20),
-          ),
-          border: InputBorder.none,
-          contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(
-              color: FoodAppColors.tela,
-              width: 2,
-            ),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide.none,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget modernButton({
-    required String text,
-    required VoidCallback onPressed,
-    bool isLoading = false,
-    bool isPrimary = true,
-  }) {
-    return Container(
-      width: double.infinity,
-      height: 50,
-      child: ElevatedButton(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: isPrimary ? FoodAppColors.tela : FoodAppColors.white,
-          foregroundColor: isPrimary ? FoodAppColors.white : FoodAppColors.tela,
-          elevation: isPrimary ? 8 : 2,
-          shadowColor: FoodAppColors.tela.withOpacity(0.3),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(25),
-            side: isPrimary
-                ? BorderSide.none
-                : BorderSide(
-                    color: FoodAppColors.tela,
-                    width: 2,
-                  ),
-          ),
-        ),
-        onPressed: isLoading ? null : onPressed,
-        child: isLoading
-            ? SizedBox(
-                height: 20,
-                width: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    isPrimary ? FoodAppColors.white : FoodAppColors.tela,
-                  ),
-                ),
-              )
-            : Text(
-                text,
-                style: TextStyle(
-                  fontSize: _large! ? 16 : (_medium! ? 14 : 12),
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1,
-                ),
-              ),
-      ),
-    );
-  }
-
-  Widget modernOutlineButton({
-    required String text,
-    required VoidCallback onPressed,
-  }) {
-    return Container(
-      width: double.infinity,
-      height: 50,
-      child: OutlinedButton(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: FoodAppColors.tela,
-          side: BorderSide(
-            color: FoodAppColors.tela,
-            width: 2,
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(25),
-          ),
-        ),
-        onPressed: onPressed,
-        child: Text(
-          text,
-          style: TextStyle(
-            fontSize: _large! ? 16 : (_medium! ? 14 : 12),
-            fontWeight: FontWeight.w600,
-            letterSpacing: 1,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget clipShape() {
-    //double height = MediaQuery.of(context).size.height;
-    return Stack(
-      children: <Widget>[
-        Opacity(
-          opacity: 0.75,
-          child: ClipPath(
-            clipper: CustomShapeClipper(),
-            child: Container(
-              height: _large!
-                  ? _height! / 4
-                  : (_medium! ? _height! / 3.75 : _height! / 3.5),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [FoodAppColors.tela, FoodAppColors.tela],
-                ),
-              ),
-            ),
-          ),
-        ),
-        Opacity(
-          opacity: 0.5,
-          child: ClipPath(
-            clipper: CustomShapeClipper2(),
-            child: Container(
-              height: _large!
-                  ? _height! / 4.5
-                  : (_medium! ? _height! / 4.25 : _height! / 4),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [FoodAppColors.tela, FoodAppColors.tela],
-                ),
-              ),
-            ),
-          ),
-        ),
-        Container(
-          // color: Colors.grey,
-          alignment: Alignment.bottomCenter,
-          margin: EdgeInsets.only(
-              top: _large!
-                  ? _height! / 35
-                  : (_medium! ? _height! / 10 : _height! / 20)),
-          child: Image.asset(
-            'assets/images/logo.png',
-            height: 120,
-            width: MediaQuery.of(context).size.width,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget welcomeTextRow() {
-    return Container(
-      margin: EdgeInsets.only(left: _width! / 20, top: _height! / 100),
-      child: Row(
-        children: <Widget>[
-          Text(
-            "Welcome",
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: _large! ? 60 : (_medium! ? 50 : 40),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget signInTextRow() {
-    return Container(
-      margin: EdgeInsets.only(left: _width! / 15.0),
-      child: Row(
-        children: <Widget>[
-          Text(
-            "Sign in to your account",
-            style: TextStyle(
-              fontWeight: FontWeight.w200,
-              fontSize: _large! ? 20 : (_medium! ? 17.5 : 15),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget form() {
-    return Container(
-      margin: EdgeInsets.only(
-          left: _width! / 12.0, right: _width! / 12.0, top: _height! / 15.0),
-      child: Form(
-        key: _key,
-        child: Column(
-          children: <Widget>[
-            emailTextFormField(),
-            SizedBox(height: _height! / 40.0),
-            passwordTextFormField(),
-            flag! ? circularIndi() : Row(),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget emailTextFormField() {
-    return CustomTextField(
-      obscureText: false,
-      keyboardType: TextInputType.number,
-      textEditingController: nameController,
-      icon: Icons.phone_android,
-      hint: "Mobile Number",
-    );
-  }
-
-  // @override
-  // void initState() {
-  //   _passwordVisible = false;
-  // }
-  Widget passwordTextFormField() {
-    return CustomTextField(
-      keyboardType: TextInputType.emailAddress,
-      textEditingController: passwordController,
-      hint: "Password",
-      icon: Icons.lock_outline_rounded,
-      obscureText: true,
-    );
-  }
-
-  Widget forgetPassTextRow() {
-    return Container(
-      margin: EdgeInsets.only(top: _height! / 40.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: <Widget>[
-          Text(
-            "Forgot your password?",
-            style: TextStyle(
-                fontWeight: FontWeight.w400,
-                fontSize: _large! ? 14 : (_medium! ? 12 : 10)),
-          ),
-          SizedBox(
-            width: 5,
-          ),
-          GestureDetector(
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => ForgetPass()),
-              );
-              print("Routing");
-            },
-            child: Text(
-              "Recover",
-              style: TextStyle(
-                  fontWeight: FontWeight.w600, color: FoodAppColors.tela),
-            ),
-          )
-        ],
-      ),
-    );
-  }
-
-  Widget button() {
-    return ElevatedButton(
-      style: ElevatedButton.styleFrom(
-        elevation: 0,
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(30.0)),
-        textStyle: TextStyle(
-          color: Colors.white,
-        ),
-        padding: EdgeInsets.all(0.0),
-      ),
-      onPressed: () {
-        // Navigator.push(context, MaterialPageRoute(builder: (context) => MyApp1()),);
-
-        if (nameController.text.length != 10) {
-          _showLongToast("Please enter a valid Mobile Number");
-        } else if (passwordController.text.length < 5) {
-          _showLongToast("Password should contain at least 5 letter");
-        } else {
-          setState(() {
-            flag = true;
-          });
-          _getEmployee();
-        }
-
-//          print("Routing to your account");
-//          Scaffold
-//              .of(context)
-//              .showSnackBar(SnackBar(content: Text('Login Successful')));
-      },
-      child: Container(
-        alignment: Alignment.center,
-        width:
-            _large! ? _width! / 4 : (_medium! ? _width! / 3.75 : _width! / 3.5),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.all(Radius.circular(20.0)),
-          gradient: LinearGradient(
-            colors: <Color>[FoodAppColors.boxColor1, FoodAppColors.tela],
-          ),
-        ),
-        padding: const EdgeInsets.all(12.0),
-        child: Text('SIGN IN',
-            style: TextStyle(
-                fontSize: _large! ? 15 : (_medium! ? 12 : 10),
-                color: FoodAppColors.white)),
-      ),
-    );
-  }
-
-  Widget skipLoginButton() {
-    return OutlinedButton(
-      style: OutlinedButton.styleFrom(
-        side: BorderSide(color: FoodAppColors.tela, width: 2),
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(30.0)),
-        padding: EdgeInsets.all(0.0),
-      ),
-      onPressed: () {
-        // Navigate to home screen without login
-        _skipLoginAndNavigateToHome();
-      },
-      child: Container(
-        alignment: Alignment.center,
-        width:
-            _large! ? _width! / 4 : (_medium! ? _width! / 3.75 : _width! / 3.5),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.all(Radius.circular(20.0)),
-          color: Colors.transparent,
-        ),
-        padding: const EdgeInsets.all(12.0),
-        child: Text(
-          'SKIP LOGIN',
-          style: TextStyle(
-            fontSize: _large! ? 15 : (_medium! ? 12 : 10),
-            color: FoodAppColors.tela,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _skipLoginAndNavigateToHome() async {
-    // Set guest mode preferences
-    SharedPreferences pref = await SharedPreferences.getInstance();
-
-    // Set guest/skip login mode
-    pref.setBool("isLogin", false);
-    pref.setBool("isGuestMode", true);
-
-    // Set minimal guest data
-    pref.setString("name", "Guest User");
-    pref.setString("email", "");
-    pref.setString("user_id", "guest");
-    pref.setString("image", "");
-
-    // Update global constants for guest mode
-    GroceryAppConstant.isLogin = false;
-    GroceryAppConstant.email = "";
-    GroceryAppConstant.name = "Guest User";
-    GroceryAppConstant.user_id = "guest";
-    GroceryAppConstant.image = "";
-
-    // Navigate to home screen
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (context) => GroceryApp()),
-      (route) => false,
-    );
-  }
-
-  Widget signUpButton() {
-    return MaterialButton(
-      elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30.0)),
-      onPressed: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => Form6()),
-        );
-      },
-
-//          print("Routing to your account");
-//          Scaffold
-//              .of(context)
-//              .showSnackBar(SnackBar(content: Text('Login Successful')));
-      textColor: Colors.white,
-      padding: EdgeInsets.all(0.0),
-      child: Container(
-        alignment: Alignment.center,
-        width:
-            _large! ? _width! / 1 : (_medium! ? _width! / 1.75 : _width! / 1.5),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.all(Radius.circular(20.0)),
-          gradient: LinearGradient(
-            colors: <Color>[
-              FoodAppColors.tela,
-              FoodAppColors.tela,
-            ],
-          ),
-        ),
-        padding: const EdgeInsets.all(12.0),
-        child: Text('REGISTER',
-            style: TextStyle(fontSize: _large! ? 15 : (_medium! ? 12 : 10))),
-      ),
-    );
-  }
-
-  Widget signUpTextRow() {
-    return Container(
-      margin: EdgeInsets.only(top: _height! / 120.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: <Widget>[
-          Text(
-            "Don't have an account?",
-            style: TextStyle(
-                fontWeight: FontWeight.w400,
-                fontSize: _large! ? 14 : (_medium! ? 12 : 10)),
-          ),
-          SizedBox(
-            width: 5,
-          ),
-          GestureDetector(
-            onTap: () {
-              // Navigator.push(context, MaterialPageRoute(builder: (context) => Register()),);
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => Form6()),
-              );
-            },
-            child: Text(
-              "Sign up",
-              style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  color: FoodAppColors.tela1,
-                  fontSize: _large! ? 19 : (_medium! ? 17 : 15)),
-            ),
-          )
-        ],
-      ),
-    );
-  }
-
-  Widget circularIndi() {
-    return Align(
-      alignment: Alignment.center,
-      child: Center(
-        child: CircularProgressIndicator(),
-      ),
     );
   }
 }

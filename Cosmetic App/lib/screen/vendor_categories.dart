@@ -10,7 +10,6 @@ import 'package:royalmart/grocery/General/Home.dart';
 import 'package:royalmart/screen/productlist.dart';
 import 'package:royalmart/model/CategaryModal.dart';
 
-import 'package:royalmart/service_app/General/AppConstant.dart';
 
 import 'package:royalmart/General/AppConstant.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -318,8 +317,6 @@ class _VendorCategoriesState extends State<VendorCategories> {
                                   preferences!.setInt("itemCount", 0);
                                   setState(() {
                                     FoodAppConstant.foodAppCartItemCount = 0;
-                                    ServiceAppConstant.serviceAppCartItemCount =
-                                        0;
                                     GroceryAppConstant.groceryAppCartItemCount =
                                         0;
                                   });

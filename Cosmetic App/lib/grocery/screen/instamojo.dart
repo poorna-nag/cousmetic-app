@@ -13,7 +13,6 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../screen/finalScreen.dart';
-import '../../service_app/dbhelper/database_helper.dart';
 
 class InstaMojoPaymentWebViewFood extends StatefulWidget {
   final String url;

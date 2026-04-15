@@ -7,7 +7,6 @@ import 'package:royalmart/General/drawer.dart';
 import 'package:royalmart/screen/myorder.dart';
 import 'package:royalmart/screen/vendor_categories.dart';
 import 'package:royalmart/screen/wallecttransation.dart';
-import 'package:royalmart/service_app/General/AppConstant.dart';
 import 'package:royalmart/grocery/General/AppConstant.dart';
 
 class HomePage extends StatefulWidget {

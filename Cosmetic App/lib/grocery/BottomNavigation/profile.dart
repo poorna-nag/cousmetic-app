@@ -16,7 +16,6 @@ import 'package:royalmart/grocery/screen/editprofile.dart';
 import 'package:royalmart/grocery/screen/myorder.dart';
 import 'package:royalmart/grocery/screen/newWishlist.dart';
 import 'package:royalmart/grocery/screen/screen_memebership.dart';
-import 'package:royalmart/service_app/dbhelper/CarrtDbhelper.dart' as service;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ProfileView extends StatefulWidget {
@@ -37,7 +36,6 @@ class _ProfileViewState extends State<ProfileView> {
   bool? isloginv = false;
   final food.DbProductManager dbmanager1 = new food.DbProductManager();
   final grocery.DbProductManager dbmanager2 = new grocery.DbProductManager();
-  final service.DbProductManager dbmanager3 = new service.DbProductManager();
 
   void gatinfo() async {
     SharedPreferences pref = await SharedPreferences.getInstance();
@@ -688,7 +686,6 @@ class _ProfileViewState extends State<ProfileView> {
     // Clear cart data
     await dbmanager1.deleteallProducts();
     await dbmanager2.deleteallProducts();
-    await dbmanager3.deleteallProducts();
 
     // Update app constants
     GroceryAppConstant.isLogin = false;

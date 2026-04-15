@@ -400,12 +400,12 @@ class GroceryAppState extends State<GroceryApp> {
               ),
               SizedBox(width: 10),
               Text(
-                'COSMETIC',
+                'BEAUTY HAVEN',
                 style: TextStyle(
-                  fontSize: 20,
+                  fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: GroceryAppColors.telamoredeep,
-                  letterSpacing: 1.2,
+                  letterSpacing: 2.0,
                 ),
               ),
             ],

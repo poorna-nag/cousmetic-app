@@ -2,7 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:royalmart/constent/app_constent.dart';
-import 'package:royalmart/grocery/Auth/signin.dart';
+import 'package:royalmart/Auth/signin.dart';
 import 'package:royalmart/grocery/BottomNavigation/wishlist.dart';
 import 'package:royalmart/grocery/General/AppConstant.dart';
 import 'package:royalmart/grocery/dbhelper/CarrtDbhelper.dart';

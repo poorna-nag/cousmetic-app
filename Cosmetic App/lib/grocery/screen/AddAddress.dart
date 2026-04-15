@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
-import 'package:royalmart/grocery/Auth/newMap.dart';
+import 'package:royalmart/Auth/newMap.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';

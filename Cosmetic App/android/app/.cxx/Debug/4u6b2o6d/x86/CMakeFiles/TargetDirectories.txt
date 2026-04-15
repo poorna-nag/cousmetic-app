@@ -1,2 +1,0 @@
-D:/bigwelt/Cosmetic App/Cosmetic App/android/app/.cxx/Debug/4u6b2o6d/x86/CMakeFiles/edit_cache.dir
-D:/bigwelt/Cosmetic App/Cosmetic App/android/app/.cxx/Debug/4u6b2o6d/x86/CMakeFiles/rebuild_cache.dir

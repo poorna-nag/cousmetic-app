@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:image_picker/image_picker.dart';
@@ -19,7 +20,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:royalmart/grocery/General/AppConstant.dart';
 import 'package:royalmart/grocery/model/UserUpdateModel.dart';
 
-// import 'package:royalmart/grocery/Auth/signin.dart';
+// import 'package:royalmart/Auth/signin.dart';
 
 import 'package:royalmart/model/RegisterModel.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -301,7 +302,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 //    print(mobileController.text);
     try {
       final response = await http.post(
-          "${GroceryAppConstant.base_url}api/kycupload.php" as Uri,
+          Uri.parse("${GroceryAppConstant.base_url}api/kycupload.php"),
           body: map);
       if (response.statusCode == 200) {
         print(response.toString());
@@ -330,7 +331,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 //    print(mobileController.text);
     try {
       final response = await http.post(
-          "${GroceryAppConstant.base_url}api/kycupload.php" as Uri,
+          Uri.parse("${GroceryAppConstant.base_url}api/kycupload.php"),
           body: map);
       if (response.statusCode == 200) {
         print(response.toString());
@@ -406,25 +407,34 @@ class _SignUpScreenState extends State<SignUpScreen> {
               children: <Widget>[
                 SizedBox(height: _height! * 0.08),
 
-                // GROCERY MART Title
+                // Beauty Haven Title
                 Column(
                   children: [
-                    Text(
-                      "GROCERY",
-                      style: TextStyle(
-                        fontSize: _large! ? 36 : (_medium! ? 32 : 28),
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF2E8B57), // Green color
-                        letterSpacing: 2,
+                    ShaderMask(
+                      shaderCallback: (bounds) => LinearGradient(
+                        colors: [
+                          FoodAppColors.tela,
+                          FoodAppColors.telamoredeep
+                        ],
+                      ).createShader(bounds),
+                      child: Text(
+                        "Beauty Haven",
+                        style: TextStyle(
+                          fontSize: _large! ? 36 : (_medium! ? 32 : 28),
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                          letterSpacing: 1.5,
+                        ),
                       ),
                     ),
+                    SizedBox(height: 8),
                     Text(
-                      "MART",
+                      "Discover Your Beauty",
                       style: TextStyle(
-                        fontSize: _large! ? 36 : (_medium! ? 32 : 28),
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF2E8B57), // Green color
-                        letterSpacing: 2,
+                        fontSize: _large! ? 16 : (_medium! ? 14 : 12),
+                        color: FoodAppColors.darkGray,
+                        fontWeight: FontWeight.w400,
+                        letterSpacing: 0.5,
                       ),
                     ),
                   ],
@@ -509,6 +519,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       child: TextFormField(
                         controller: mobileController,
                         keyboardType: TextInputType.phone,
+                        maxLength: 10,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly
+                        ],
                         style: TextStyle(
                           fontSize: _large! ? 16 : (_medium! ? 14 : 12),
                           color: Color(0xFF2C3E50),
@@ -517,7 +531,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           border: InputBorder.none,
                           contentPadding: EdgeInsets.symmetric(
                               horizontal: 16, vertical: 15),
-                          hintText: "Enter your phone number",
+                          hintText: "Enter your 10-digit phone number",
+                          counterText: "",
                           hintStyle: TextStyle(
                             color: Color(0xFF95A5A6),
                             fontSize: _large! ? 14 : (_medium! ? 12 : 10),
@@ -579,7 +594,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   height: 50,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Color(0xFF2E8B57), // Green color
+                      backgroundColor: FoodAppColors.tela,
                       foregroundColor: Colors.white,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
@@ -650,7 +665,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         TextSpan(
                           text: "Terms & Privacy Policy.",
                           style: TextStyle(
-                            color: Color(0xFF2E8B57), // Green color
+                            color: FoodAppColors.tela,
                             fontWeight: FontWeight.w600,
                           ),
                         ),

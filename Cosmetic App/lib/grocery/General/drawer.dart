@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 // import 'package:launch_review/launch_review.dart';  // Temporarily disabled - package discontinued
-import 'package:royalmart/grocery/Auth/signin.dart';
+import 'package:royalmart/Auth/signin.dart';
 import 'package:royalmart/grocery/BottomNavigation/profile.dart';
 import 'package:royalmart/grocery/General/AppConstant.dart';
 import 'package:royalmart/grocery/General/Home.dart';
@@ -199,14 +199,28 @@ class _AppDrawerState extends State<AppDrawer> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            "MENU",
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                              letterSpacing: 1.5,
-                            ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                "MENU",
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                  letterSpacing: 1.5,
+                                ),
+                              ),
+                              Text(
+                                "BEAUTY HAVEN",
+                                style: TextStyle(
+                                  fontSize: 8,
+                                  fontWeight: FontWeight.w900,
+                                  color: Colors.white.withOpacity(0.8),
+                                  letterSpacing: 1.0,
+                                ),
+                              ),
+                            ],
                           ),
                           InkWell(
                             onTap: () => Navigator.pop(context),
@@ -524,6 +538,41 @@ class _AppDrawerState extends State<AppDrawer> {
                           );
                         },
                       ),
+                      if (islogin == true)
+                        _buildCleanMenuItem(
+                          icon: Icons.logout_rounded,
+                          title: 'Logout',
+                          onTap: () async {
+                            showDialog(
+                              context: context,
+                              builder: (context) => AlertDialog(
+                                title: Text('Logout'),
+                                content: Text('Are you sure you want to logout?'),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(context),
+                                    child: Text('Cancel'),
+                                  ),
+                                  TextButton(
+                                    onPressed: () async {
+                                      SharedPreferences pref =
+                                          await SharedPreferences.getInstance();
+                                      await pref.clear();
+                                      Navigator.pushAndRemoveUntil(
+                                        context,
+                                        MaterialPageRoute(
+                                            builder: (context) => GroceryApp()),
+                                        (route) => false,
+                                      );
+                                    },
+                                    child: Text('Logout',
+                                        style: TextStyle(color: Colors.red)),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
                       SizedBox(height: 8),
                     ],
                   ),

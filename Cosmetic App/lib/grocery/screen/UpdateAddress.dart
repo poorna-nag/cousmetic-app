@@ -5,8 +5,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
 import 'package:http/http.dart' as http;
-import 'package:royalmart/grocery/Auth/newMap.dart';
-import 'package:royalmart/grocery/Auth/signin.dart';
+import 'package:royalmart/Auth/newMap.dart';
+import 'package:royalmart/Auth/signin.dart';
 import 'package:royalmart/grocery/General/AppConstant.dart';
 import 'package:royalmart/grocery/model/AddressModel.dart';
 import 'package:royalmart/grocery/model/RegisterModel.dart';

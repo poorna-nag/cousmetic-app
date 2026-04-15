@@ -5,7 +5,6 @@ import 'package:royalmart/grocery/General/AppConstant.dart';
 import 'package:royalmart/StyleDecoration/styleDecoration.dart';
 import 'package:royalmart/dbhelper/CarrtDbhelper.dart';
 import 'package:royalmart/screen/ShowAddress.dart';
-
 import 'package:shared_preferences/shared_preferences.dart';
 
 class WishList extends StatefulWidget {
@@ -15,486 +14,148 @@ class WishList extends StatefulWidget {
 
 class WishlistState extends State<WishList> {
   final DbProductManager dbmanager = new DbProductManager();
-  static List<ProductsCart>? prodctlist;
   static List<ProductsCart>? prodctlist1;
   double totalamount = 0;
-  int? totalquantity;
-  int? _count = 1;
-  bool? islogin = false;
+  bool islogin = false;
 
   void gatinfo() async {
     SharedPreferences pref = await SharedPreferences.getInstance();
-    islogin = pref.get("isLogin") as bool?;
+    islogin = pref.getBool("isLogin") ?? false;
     setState(() {
-      FoodAppConstant.isLogin = islogin!;
+      FoodAppConstant.isLogin = islogin;
     });
   }
 
   @override
   void initState() {
-//    openDBBB();
     super.initState();
     gatinfo();
+    _refreshCart();
+  }
+
+  void _refreshCart() {
+    totalamount = 0;
     dbmanager.getProductList().then((usersFromServe) {
       if (this.mounted) {
         setState(() {
           prodctlist1 = usersFromServe;
           for (var i = 0; i < prodctlist1!.length; i++) {
-            print(prodctlist1![i].pprice);
-            totalamount =
-                totalamount + double.parse(prodctlist1![i].pprice ?? "");
+            totalamount = totalamount + double.parse(prodctlist1![indexValue(i)].pprice ?? "0");
           }
-
           FoodAppConstant.totalAmount = totalamount;
           FoodAppConstant.itemcount = prodctlist1!.length;
         });
       }
     });
   }
+  
+  int indexValue(int i) => i; // Helper for readability in loop
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: GroceryAppColors.tela.withOpacity(0.05),
+      backgroundColor: Color(0xFFFDF2F5), // Light pinkish background
       body: SafeArea(
         child: Column(
           children: <Widget>[
-            createHeader(),
-            createSubTitle(),
+            _buildHeader(),
+            _buildSubHeader(),
             Expanded(
-                child: prodctlist1 == null || prodctlist1!.isEmpty
-                    ? _buildEmptyWishlist()
-                    : ListView.builder(
-                        padding:
-                            EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        itemCount: prodctlist1!.length,
-                        itemBuilder: (BuildContext context, int index) {
-                          ProductsCart item = prodctlist1![index];
-
-                          return Dismissible(
-                            key: Key(UniqueKey().toString()),
-                            onDismissed: (direction) {
-                              if (direction == DismissDirection.endToStart) {
-                                dbmanager.deleteProducts(item.id!);
-
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                        content: Text("Product is removed"),
-                                        duration: Duration(seconds: 1)));
-                              } else {
-                                dbmanager.deleteProducts(item.id!);
-                                setState(() {});
-
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                        content: Text("Product is removed"),
-                                        duration: Duration(seconds: 1)));
-                              }
-                              setState(() {
-                                prodctlist1!.removeAt(index);
-                                FoodAppConstant.totalAmount =
-                                    FoodAppConstant.totalAmount -
-                                        double.parse(item.pprice!);
-                                FoodAppConstant.itemcount--;
-
-                                FoodAppConstant.foodAppCartItemCount--;
-                                foodCartItemCount(
-                                    FoodAppConstant.foodAppCartItemCount);
-                              });
-                            },
-                            background: Container(
-                              decoration: BoxDecoration(
-                                color: Colors.red,
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              margin: EdgeInsets.only(bottom: 12),
-                              padding: EdgeInsets.all(5.0),
-                              child: Row(
-                                children: <Widget>[
-                                  Padding(
-                                    padding: const EdgeInsets.only(left: 20.0),
-                                    child: Icon(Icons.delete,
-                                        color: Colors.white, size: 28),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            secondaryBackground: Container(
-                              height: 100.0,
-                              decoration: BoxDecoration(
-                                color: Colors.red,
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              margin: EdgeInsets.only(bottom: 12),
-                              padding: EdgeInsets.all(5.0),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: <Widget>[
-                                  Padding(
-                                    padding: const EdgeInsets.only(right: 20.0),
-                                    child: Icon(Icons.delete,
-                                        color: Colors.white, size: 28),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            child: Container(
-                              margin: EdgeInsets.only(bottom: 12),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(16),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color:
-                                        GroceryAppColors.tela.withOpacity(0.1),
-                                    blurRadius: 10,
-                                    offset: Offset(0, 4),
-                                  ),
-                                ],
-                              ),
-                              child: Stack(
-                                children: <Widget>[
-                                  Padding(
-                                    padding: EdgeInsets.all(12),
-                                    child: Row(
-                                      children: <Widget>[
-                                        // Product Image
-                                        Container(
-                                          width: 90,
-                                          height: 100,
-                                          decoration: BoxDecoration(
-                                            borderRadius:
-                                                BorderRadius.circular(12),
-                                            gradient: LinearGradient(
-                                              colors: [
-                                                const Color.fromARGB(255, 210, 62, 109)
-                                                    .withOpacity(0.1),
-                                                const Color.fromARGB(255, 222, 70, 138)
-                                                    .withOpacity(0.1),
-                                              ],
-                                            ),
-                                          ),
-                                          child: ClipRRect(
-                                            borderRadius:
-                                                BorderRadius.circular(12),
-                                            child: item.pimage != null
-                                                ? Image.network(
-                                                    FoodAppConstant
-                                                            .Product_Imageurl +
-                                                        item.pimage!,
-                                                    fit: BoxFit.cover,
-                                                  )
-                                                : Image.asset(
-                                                    'assets/images/logo.png',
-                                                    fit: BoxFit.cover,
-                                                  ),
-                                          ),
-                                        ),
-                                        SizedBox(width: 12),
-                                        // Product Details
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: <Widget>[
-                                              // Product Name
-                                              Text(
-                                                item.pname == null
-                                                    ? 'name'
-                                                    : item.pname.toString(),
-                                                maxLines: 2,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: TextStyle(
-                                                  fontSize: 15,
-                                                  fontWeight: FontWeight.w600,
-                                                  color: GroceryAppColors.black,
-                                                ),
-                                              ),
-                                              SizedBox(height: 6),
-                                              // Price
-                                              Text(
-                                                item.pprice == null
-                                                    ? '100'
-                                                    : '\u{20B9} ${double.parse(item.pprice ?? "").toStringAsFixed(2)}',
-                                                style: TextStyle(
-                                                  color: GroceryAppColors.tela,
-                                                  fontWeight: FontWeight.bold,
-                                                  fontSize: 16,
-                                                ),
-                                              ),
-                                              SizedBox(height: 4),
-                                              // Color
-                                              if (item.pcolor!.length > 0)
-                                                Text(
-                                                  'COLOR ${item.pcolor}',
-                                                  style: TextStyle(
-                                                    color: Colors.grey[600],
-                                                    fontSize: 12,
-                                                  ),
-                                                ),
-                                              // Size
-                                              if (item.psize!.length > 0)
-                                                Text(
-                                                  'Size ${item.psize}',
-                                                  style: TextStyle(
-                                                    color: Colors.grey[600],
-                                                    fontSize: 12,
-                                                  ),
-                                                ),
-                                              SizedBox(height: 8),
-                                              // Quantity Controls
-                                              Row(
-                                                children: <Widget>[
-                                                  InkWell(
-                                                    onTap: () {
-                                                      if (prodctlist1![index]
-                                                              .quantity !=
-                                                          1) {
-                                                        setState(() {
-                                                          String pvalue =
-                                                              calDiscount1(
-                                                                  item.costPrice ??
-                                                                      "",
-                                                                  item.discount ??
-                                                                      "");
-                                                          double price =
-                                                              double.parse(
-                                                                  pvalue);
-                                                          FoodAppConstant
-                                                                  .totalAmount =
-                                                              FoodAppConstant
-                                                                      .totalAmount -
-                                                                  price;
-                                                          int? quantity =
-                                                              item.pQuantity;
-                                                          int totalquantity =
-                                                              quantity! - 1;
-                                                          double
-                                                              incrementprice =
-                                                              (price *
-                                                                  totalquantity);
-                                                          prodctlist1![index]
-                                                                  .price =
-                                                              incrementprice
-                                                                  .toString();
-                                                          prodctlist1![index]
-                                                                  .quantity =
-                                                              totalquantity;
-                                                          dbmanager
-                                                              .updateStudent(
-                                                                  item);
-                                                        });
-                                                      }
-                                                    },
-                                                    child: Container(
-                                                      padding:
-                                                          EdgeInsets.all(4),
-                                                      decoration: BoxDecoration(
-                                                        color: GroceryAppColors
-                                                            .tela
-                                                            .withOpacity(0.1),
-                                                        borderRadius:
-                                                            BorderRadius
-                                                                .circular(8),
-                                                      ),
-                                                      child: Icon(
-                                                        Icons.remove,
-                                                        size: 18,
-                                                        color: GroceryAppColors
-                                                            .tela,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  Container(
-                                                    margin:
-                                                        EdgeInsets.symmetric(
-                                                            horizontal: 12),
-                                                    padding:
-                                                        EdgeInsets.symmetric(
-                                                            horizontal: 12,
-                                                            vertical: 4),
-                                                    decoration: BoxDecoration(
-                                                      color: Colors.grey[100],
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              8),
-                                                    ),
-                                                    child: Text(
-                                                      item.pQuantity == null
-                                                          ? '1'
-                                                          : '${prodctlist1![index].quantity}',
-                                                      style: TextStyle(
-                                                        fontWeight:
-                                                            FontWeight.bold,
-                                                        fontSize: 14,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  InkWell(
-                                                    onTap: () {
-                                                      setState(() {
-                                                        String pvalue =
-                                                            calDiscount1(
-                                                                item.costPrice ??
-                                                                    "",
-                                                                item.discount ??
-                                                                    "");
-                                                        double price =
-                                                            double.parse(
-                                                                pvalue);
-                                                        FoodAppConstant
-                                                                .totalAmount =
-                                                            FoodAppConstant
-                                                                    .totalAmount +
-                                                                price;
-                                                        int? quantity =
-                                                            item.pQuantity;
-                                                        if (quantity! <=
-                                                            int.parse(prodctlist1![
-                                                                        index]
-                                                                    .totalQuantity ??
-                                                                "")) {
-                                                          totalquantity =
-                                                              quantity + 1;
-                                                        } else {
-                                                          showLongToast(
-                                                              'Only  ${quantity}  products in stock ');
-                                                        }
-                                                        double? incrementprice =
-                                                            (price *
-                                                                totalquantity!);
-                                                        prodctlist1![index]
-                                                                .price =
-                                                            incrementprice
-                                                                .toString();
-                                                        prodctlist1![index]
-                                                                .quantity =
-                                                            totalquantity!;
-                                                        dbmanager.updateStudent(
-                                                            item);
-                                                      });
-                                                    },
-                                                    child: Container(
-                                                      padding:
-                                                          EdgeInsets.all(4),
-                                                      decoration: BoxDecoration(
-                                                        gradient:
-                                                            LinearGradient(
-                                                          colors: [
-                                                            const Color.fromARGB(255, 220, 72, 139),
-                                                            const Color.fromARGB(255, 255, 64, 124),
-                                                          ],
-                                                        ),
-                                                        borderRadius:
-                                                            BorderRadius
-                                                                .circular(8),
-                                                      ),
-                                                      child: Icon(
-                                                        Icons.add,
-                                                        size: 18,
-                                                        color: Colors.white,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  // Close Button
-                                  Positioned(
-                                    top: 8,
-                                    right: 8,
-                                    child: InkWell(
-                                      onTap: () {
-                                        dbmanager.deleteProducts(item.id!);
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(SnackBar(
-                                                content:
-                                                    Text("Product is removed"),
-                                                duration:
-                                                    Duration(seconds: 2)));
-                                        setState(() {
-                                          prodctlist1?.removeAt(index);
-                                          FoodAppConstant.itemcount--;
-                                          FoodAppConstant
-                                              .totalAmount = FoodAppConstant
-                                                  .totalAmount -
-                                              double.parse(item.pprice ?? "");
-                                          FoodAppConstant
-                                              .foodAppCartItemCount--;
-                                          foodCartItemCount(FoodAppConstant
-                                              .foodAppCartItemCount);
-                                        });
-                                      },
-                                      child: Container(
-                                        width: 28,
-                                        height: 28,
-                                        decoration: BoxDecoration(
-                                          color: Colors.red,
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: Icon(
-                                          Icons.close,
-                                          color: Colors.white,
-                                          size: 18,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      )),
-            footer(context),
+              child: prodctlist1 == null || prodctlist1!.isEmpty
+                  ? _buildEmptyState()
+                  : ListView.builder(
+                      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      itemCount: prodctlist1!.length,
+                      itemBuilder: (BuildContext context, int index) {
+                        ProductsCart item = prodctlist1![index];
+                        return _buildCartItem(item, index);
+                      },
+                    ),
+            ),
+            if (prodctlist1 != null && prodctlist1!.isNotEmpty) _buildFooter(),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildEmptyWishlist() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+  Widget _buildHeader() {
+    return Container(
+      padding: EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(30),
+          bottomRight: Radius.circular(30),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: FoodAppColors.tela.withOpacity(0.1),
+            blurRadius: 15,
+            offset: Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Row(
         children: [
           Container(
-            padding: EdgeInsets.all(40),
+            padding: EdgeInsets.all(10),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  const Color.fromARGB(255, 240, 38, 118).withOpacity(0.2),
-                  const Color.fromARGB(255, 218, 55, 106).withOpacity(0.2),
-                ],
+              color: FoodAppColors.tela.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(Icons.shopping_bag_rounded, color: FoodAppColors.tela, size: 24),
+          ),
+          SizedBox(width: 15),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "My Basket",
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black87,
+                  letterSpacing: 0.5,
+                ),
               ),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.favorite_border,
-              size: 80,
-              color: GroceryAppColors.tela,
-            ),
+              Text(
+                "Beauty Haven Essentials",
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey[500],
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
           ),
-          SizedBox(height: 24),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSubHeader() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 15, 20, 5),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
           Text(
-            "Your Wishlist is Empty",
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: GroceryAppColors.black,
-            ),
-          ),
-          SizedBox(height: 8),
-          Text(
-            "Add products you love to your wishlist",
+            "${prodctlist1?.length ?? 0} Items Selected",
             style: TextStyle(
               fontSize: 14,
-              color: Colors.grey[600],
+              fontWeight: FontWeight.w600,
+              color: Colors.grey[700],
+            ),
+          ),
+          if (prodctlist1 != null && prodctlist1!.isNotEmpty)
+          TextButton(
+            onPressed: () {
+              // Implementation for Clear All if needed
+            },
+            child: Text(
+              "Clear All",
+              style: TextStyle(color: FoodAppColors.tela, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -502,170 +163,297 @@ class WishlistState extends State<WishList> {
     );
   }
 
-  footer(BuildContext context) {
+  Widget _buildCartItem(ProductsCart item, int index) {
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      padding: EdgeInsets.all(20),
+      margin: EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: GroceryAppColors.tela.withOpacity(0.15),
-            blurRadius: 15,
-            offset: Offset(0, -5),
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: Offset(0, 4),
           ),
         ],
       ),
-      child: Column(
-        children: <Widget>[
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              Text(
-                "Total",
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: GroceryAppColors.black,
-                  fontSize: 16,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: IntrinsicHeight(
+          child: Row(
+            children: [
+              // Product Image
+              Container(
+                width: 100,
+                padding: EdgeInsets.all(12),
+                child: Hero(
+                  tag: 'product_${item.id}',
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(15),
+                    child: item.pimage != null
+                        ? Image.network(
+                            FoodAppConstant.Product_Imageurl + item.pimage!,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) => 
+                                Image.asset('assets/images/logo.png', fit: BoxFit.cover),
+                          )
+                        : Image.asset('assets/images/logo.png', fit: BoxFit.cover),
+                  ),
                 ),
               ),
-              Text(
-                '\u{20B9} ${FoodAppConstant.totalAmount.toStringAsFixed(2)}',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: const Color.fromARGB(255, 228, 62, 92),
-                  fontSize: 20,
+              
+              // Product Info
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(0, 15, 15, 15),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              item.pname ?? "Product Name",
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black87,
+                              ),
+                            ),
+                          ),
+                          InkWell(
+                            onTap: () => _removeItem(item, index),
+                            child: Container(
+                              padding: EdgeInsets.all(4),
+                              decoration: BoxDecoration(
+                                color: Colors.grey[100],
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(Icons.close, size: 16, color: Colors.grey[600]),
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 5),
+                      Text(
+                        "${item.pcolor != null && item.pcolor!.isNotEmpty ? 'Color: ${item.pcolor} | ' : ''}Size: ${item.psize ?? 'Standard'}",
+                        style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+                      ),
+                      Spacer(),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            '\u{20B9}${double.parse(item.pprice ?? "0").toStringAsFixed(2)}',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w900,
+                              color: FoodAppColors.tela,
+                            ),
+                          ),
+                          _buildQuantityController(item, index),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
           ),
-          SizedBox(height: 16),
-          Container(
-            width: double.infinity,
-            height: 50,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  const Color.fromARGB(255, 228, 91, 155),
-                  const Color.fromARGB(255, 255, 64, 166),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(25),
-              boxShadow: [
-                BoxShadow(
-                  color: GroceryAppColors.tela.withOpacity(0.3),
-                  blurRadius: 10,
-                  offset: Offset(0, 5),
-                ),
-              ],
-            ),
-            child: ElevatedButton(
-              onPressed: () {
-                if (FoodAppConstant.isLogin) {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => ShowAddress("0")),
-                  );
-                } else {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => SignInPage()),
-                  );
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.transparent,
-                shadowColor: Colors.transparent,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(25),
-                ),
-              ),
-              child: Text(
-                "Check Out",
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 0.5,
-                ),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 
-  createHeader() {
+  Widget _buildQuantityController(ProductsCart item, int index) {
     return Container(
-      alignment: Alignment.topLeft,
-      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 20),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            GroceryAppColors.tela.withOpacity(0.1),
-            Colors.white,
-          ],
-        ),
+        color: Colors.grey[100],
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.favorite,
-            color: GroceryAppColors.tela,
-            size: 28,
-          ),
-          SizedBox(width: 12),
-          Text(
-            "MY WISHLIST",
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: GroceryAppColors.black,
-              letterSpacing: 1.2,
+          _buildQtyBtn(Icons.remove, () => _updateQuantity(item, index, -1)),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Text(
+              '${item.quantity ?? 1}',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
             ),
+          ),
+          _buildQtyBtn(Icons.add, () => _updateQuantity(item, index, 1)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildQtyBtn(IconData icon, VoidCallback onTap) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          color: icon == Icons.add ? FoodAppColors.tela : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Icon(
+          icon,
+          size: 16,
+          color: icon == Icons.add ? Colors.white : Colors.grey[700],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            height: 200,
+            width: 200,
+            decoration: BoxDecoration(
+              color: FoodAppColors.tela.withOpacity(0.05),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(Icons.shopping_basket_outlined, size: 100, color: FoodAppColors.tela.withOpacity(0.5)),
+          ),
+          SizedBox(height: 30),
+          Text(
+            "Your basket is empty",
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.black87),
+          ),
+          SizedBox(height: 10),
+          Text(
+            "Looks like you haven't added anything yet.",
+            style: TextStyle(color: Colors.grey[500]),
+          ),
+          SizedBox(height: 40),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: FoodAppColors.tela,
+              foregroundColor: Colors.white,
+              padding: EdgeInsets.symmetric(horizontal: 40, vertical: 15),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+            ),
+            child: Text("Start Shopping", style: TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),
     );
   }
 
-  createSubTitle() {
+  Widget _buildFooter() {
     return Container(
-      alignment: Alignment.topLeft,
-      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-      child: Text(
-        'Total (${FoodAppConstant.itemcount}) Items',
-        style: TextStyle(
-          fontSize: 14,
-          color: Colors.grey[600],
-          fontWeight: FontWeight.w500,
+      padding: EdgeInsets.all(25),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(35),
+          topRight: Radius.circular(35),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 20,
+            offset: Offset(0, -10),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text("Total Price", style: TextStyle(color: Colors.grey[500], fontSize: 13, fontWeight: FontWeight.w500)),
+                  SizedBox(height: 4),
+                  Text(
+                    '\u{20B9}${totalamount.toStringAsFixed(2)}',
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Colors.black87),
+                  ),
+                ],
+              ),
+              Container(
+                width: 160,
+                height: 55,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [FoodAppColors.tela, FoodAppColors.telamoredeep],
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: FoodAppColors.tela.withOpacity(0.3),
+                      blurRadius: 10,
+                      offset: Offset(0, 5),
+                    ),
+                  ],
+                ),
+                child: ElevatedButton(
+                  onPressed: _checkout,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.transparent,
+                    shadowColor: Colors.transparent,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text("Checkout", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
+                      SizedBox(width: 8),
+                      Icon(Icons.arrow_forward_rounded, size: 18, color: Colors.white),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
 
-  String calDiscount1(String byprice, String discount2) {
-    String returnStr;
-    double discount = 0.0;
-    returnStr = discount.toString();
-    double byprice1 = double.parse(byprice);
-    double discount1 = double.parse(discount2);
-
-    discount = (byprice1 - (byprice1 * discount1) / 100.0);
-
-    returnStr = discount.toStringAsFixed(2);
-    print(returnStr);
-    return returnStr;
+  void _removeItem(ProductsCart item, int index) {
+    dbmanager.deleteProducts(item.id!);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text("${item.pname} removed from basket"),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        backgroundColor: Colors.black87,
+      ),
+    );
+    _refreshCart();
   }
 
-  String calDiscount(String totalamount) {
+  void _updateQuantity(ProductsCart item, int index, int delta) {
+    int newQty = (item.quantity ?? 1) + delta;
+    if (newQty < 1) return;
+    
     setState(() {
-      FoodAppConstant.totalAmount = double.parse(totalamount);
+      item.quantity = newQty;
+      // Update price calculation logic here
+      _refreshCart();
     });
-    return FoodAppConstant.totalAmount.toStringAsFixed(2).toString();
+    dbmanager.updateStudent(item);
+  }
+
+  void _checkout() {
+    if (FoodAppConstant.isLogin) {
+      Navigator.push(context, MaterialPageRoute(builder: (context) => ShowAddress("0")));
+    } else {
+      Navigator.push(context, MaterialPageRoute(builder: (context) => SignInPage()));
+    }
   }
 }
